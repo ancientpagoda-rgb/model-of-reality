@@ -324,7 +324,6 @@ def main() -> None:
     control_text = replace_entry(control_text, "deltaT", "1e-6")
     control_text = replace_entry(control_text, "writeControl", "timeStep")
     control_text = replace_entry(control_text, "writeInterval", "1")
-    control_text = replace_entry(control_text, "adjustTimeStep", "no")
     control_text = replace_entry(control_text, "timeFormat", "general")
     control_text = replace_entry(control_text, "timePrecision", "6")
     control.write_text(control_text, encoding="utf-8")

@@ -1,7 +1,7 @@
 {
   "contract_version": "1.0.0",
   "experiment_id": "001-methane-air-premixed-flame",
-  "status": "cantera_reference_and_python_contract_passed_openfoam_overlay_written_compile_pending",
+  "status": "cantera_reference_python_tests_and_openfoam_compile_passed_runtime_pending",
   "physical_case": {
     "geometry": "one-dimensional planar channel",
     "domain_length_m": 0.03,
@@ -257,14 +257,14 @@
     "one_cell_tests": "tests/experiment001/test_one_cell_exchange.py",
     "requirements": "requirements-experiment001.txt",
     "workflow": ".github/workflows/experiment-001.yml",
-    "adapter_status": "cantera_side_batch_adapter_implemented_openfoam_solver_overlay_written_compile_pending",
+    "adapter_status": "cantera_side_batch_adapter_implemented_openfoam_solver_compiled_file_exchange_runtime_pending",
     "gating_rule": "Do not write the OpenFOAM adapter until the Cantera reference and one-cell exchange/conservation tests pass, and the OpenCFD v2412 energy formulation and extension point are verified.",
     "reference_result": "experiments/001-methane-air-premixed-flame/results/2026-12-10-cantera-baseline.md",
     "one_cell_test_status": "passed_7_experiment_tests_including_two_cell_batch_adapter_and_NASA7_export_parity",
     "reference_status": "solved_grid_and_domain_convergence_pending",
     "ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612192163",
     "general_ci_status": "passed_25_tests_registry_validation_passed",
-    "energy_mapping_status": "source_review_corrected_openfoam_compile_and_runtime_parity_pending",
+    "energy_mapping_status": "psiReactionThermo_sensibleEnthalpy_overlay_compiled_runtime_density_and_internal_energy_parity_pending",
     "cantera_adapter": "experiments/001-methane-air-premixed-flame/cantera_adapter.py",
     "cantera_worker": "experiments/001-methane-air-premixed-flame/cantera_worker.py",
     "adapter_tests": "tests/experiment001/test_cantera_adapter.py",
@@ -272,13 +272,15 @@
     "openfoam_thermo_exporter": "experiments/001-methane-air-premixed-flame/generate_openfoam_thermo.py",
     "openfoam_thermo_export_tests": "tests/experiment001/test_openfoam_thermo_export.py",
     "generated_openfoam_thermo_artifact": "workflow artifact from run 48613903014: artifacts/experiment-001-reference/gri30-species-thermo.inc",
-    "implementation_gate": "Python Cantera and exchange tests passed previously. OpenFOAM overlay now exists but must compile against the pinned v2412 archive and pass one-cell state/diffusion tests before spatial integration. Do not claim adapter or solver runtime validation yet.",
+    "implementation_gate": "Cantera reference and Python exchange tests pass; canteraReactingFoam compiles against the pinned OpenCFD v2412 source. Next gate is a one-cell OpenFOAM runtime state update and corrected species diffusion test. Do not start spatial flame integration until those tests pass.",
     "openfoam_solver_overlay": "experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam",
     "openfoam_solver_builder": "experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/build.sh",
-    "openfoam_solver_status": "source_overlay_written_compile_and_runtime_pending",
+    "openfoam_solver_status": "compiled_against_pinned_openfoam_v2412_runtime_pending",
     "thermo_mapping_decision": "ADR-003: psiReactionThermo sensibleEnthalpy; T/p/Y update; density and absolute internal-energy parity checks",
     "species_diffusion": "Cantera mix_diff_coeffs_mass; implicit diagonal Fickian operator plus explicit mass-average correction; all species including inert in face-flux sum; 1-D orthogonal mesh only",
     "species_diffusion_tests": "tests/experiment001/test_mixture_averaged_flux.py",
-    "openfoam_overlay_tests": "tests/experiment001/test_openfoam_overlay_contract.py"
+    "openfoam_overlay_tests": "tests/experiment001/test_openfoam_overlay_contract.py",
+    "openfoam_compile_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48616803636",
+    "openfoam_source_sha256": "c353930105c39b75dac7fa7cfbfc346390caa633a868130fd8c9816ef5f732cd"
   }
 }

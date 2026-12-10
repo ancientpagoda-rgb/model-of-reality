@@ -208,7 +208,17 @@
         "transport": "mixture-averaged"
       },
       "purpose": "cross-code numerical reference, not independent experimental validation",
-      "url": "https://cantera.org/stable/examples/python/onedim/flame_initial_guess.html"
+      "url": "https://cantera.org/stable/examples/python/onedim/flame_initial_guess.html",
+      "result": {
+        "ci_run_id": 48612192163,
+        "status": "solved_grid_and_domain_convergence_pending",
+        "grid_points": 197,
+        "domain_width_m": 0.03,
+        "flame_speed_m_per_s": 0.3761229097375714,
+        "maximum_temperature_K": 2229.6063072442535,
+        "mechanism_sha256": "06650b1e0ee0012f6903d5328b1bb218cb6007d07f8ebe375d18f24811039345",
+        "result_record": "experiments/001-methane-air-premixed-flame/results/2026-12-10-cantera-baseline.md"
+      }
     },
     "experiment": {
       "citation": "Mitu, Movileanu, Giurcan (2022), Energies 15(14), 5058",
@@ -239,6 +249,7 @@
     "reference_result": "experiments/001-methane-air-premixed-flame/results/2026-12-10-cantera-baseline.md",
     "one_cell_test_status": "passed_4_tests",
     "reference_status": "solved_grid_and_domain_convergence_pending",
-    "ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612192163"
+    "ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612192163",
+    "general_ci_status": "passed_22_tests"
   }
 }

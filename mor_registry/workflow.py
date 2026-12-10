@@ -117,7 +117,8 @@ def derive_status(report: dict[str, Any]) -> str:
     # not automatically a software blocker; it limits scientific validation.
     if any(c["status"] in {"failed", "blocked"} and c["category"] in BLOCKING_CATEGORIES for c in checks):
         return "blocked"
-    passed = {c["category"] for c in checks if c["status"] == "passed"}
+    failed_categories = {c["category"] for c in checks if c["status"] in {"failed", "blocked"}}
+    passed = {c["category"] for c in checks if c["status"] == "passed"} - failed_categories
     result = "not_assessed"
     for status, required in GATES.items():
         if required <= passed:

@@ -193,8 +193,8 @@ def write_reaction_species(reactions_file: Path, species: list[str]) -> None:
     changed, count = re.subn(
         pattern,
         lambda m: (
-            m.group(1) + str(len(species)) + "\n" + m.group(2) + "\\n    "
-            + "\\n    ".join(species) + "\n" + m.group(3)
+            m.group(1) + str(len(species)) + "\n" + m.group(2) + "\n    "
+            + "\n    ".join(species) + "\n" + m.group(3)
         ),
         text,
         count=1,

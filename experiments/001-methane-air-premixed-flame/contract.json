@@ -44,7 +44,7 @@
       "version": "v2412",
       "role": "finite-volume compressible flow and transport",
       "solver": "canteraReactingFoam",
-      "solver_selection_status": "selected_source_overlay_written_compile_pending",
+      "solver_selection_status": "selected_compiled_runtime_pending",
       "internal_chemistry": "disabled_or_bypassed; Cantera owns chemistry for each operator-split interval",
       "decision_record": "docs/decisions/ADR-001-openfoam-solver-experiment-001.md",
       "compatibility_note": "OpenCFD v2412 reactingFoam source is copied and patched by the Experiment 001 overlay. OpenFOAM compilation, thermo runtime parity, diffusion runtime tests and flow validation remain pending.",

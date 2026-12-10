@@ -122,7 +122,10 @@ def derive_status(report: dict[str, Any]) -> str:
     if any(c["status"] in {"failed", "blocked"} and c["category"] in BLOCKING_CATEGORIES for c in checks):
         return "blocked"
     failed_categories = {c["category"] for c in checks if c["status"] in {"failed", "blocked"}}
-    passed = {c["category"] for c in checks if c["status"] == "passed"}
+    passed = {
+        c["category"] for c in checks
+        if c["status"] == "passed" and c.get("evidence")
+    }
     explicitly_not_applicable = {
         c["category"] for c in checks
         if c["status"] == "not_applicable" and c.get("summary") and c.get("evidence")

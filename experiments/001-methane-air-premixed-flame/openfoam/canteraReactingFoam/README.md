@@ -57,10 +57,22 @@ not yet contain a HELICS federate or JSON-to-OpenFOAM field writer.
 - The solver retains the stock momentum stress closure for now. It does not
   yet use Cantera viscosity in the momentum equation.
 
+## State-update timing
+
+The builder inserts `CanteraStateUpdate.H` at the stock `reactingFoam.C`
+state-refresh point: after the PIMPLE species, energy, and pressure correctors,
+but before `rho = thermo.rho()` and the time-directory write. The solver has
+already advanced `runTime` when it reads the Cantera fields. Therefore, the
+file-backed worker must place all required fields in the active time directory
+before this include is reached. A test that writes only into `0/` will not
+exercise the state updater.
+
 ## Current limits
 
-- Compile status: not yet tested against a local OpenCFD v2412 installation.
-- Runtime status: not yet tested.
+- Compile status: passed in the OpenCFD v2412 GitHub Actions container using the
+  pinned source archive and the checked SHA-256.
+- Runtime status: not yet tested. No one-cell OpenFOAM run or measured density
+  and internal-energy parity result exists.
 - Mesh support: 1-D orthogonal Experiment 001 mesh only.
 - No HELICS communication, no live JSON reader/writer, and no parallel-domain
   field exchange.

@@ -45,3 +45,14 @@ This result is close to the GRI-Mech 3.0 value reported by Mitu et al. (37.8 cm/
 A later CI run ([48612922113](https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612922113)) passed **5 experiment tests**. This includes a two-cell batch test that advances independent constant-volume reactors in one Cantera reactor network and checks cell identity, response lengths, mass, and internal energy.
 
 The JSON worker accepts one complete request object on standard input and writes one response object on standard output. It is a Cantera-side worker only. It is not yet connected to HELICS or OpenFOAM.
+
+
+## Full experiment CI and OpenFOAM thermo export
+
+The latest Experiment 001 workflow ([48613903014](https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48613903014)) completed successfully:
+- 7 experiment tests passed.
+- Standalone Cantera flame reference solved.
+- GRI-Mech NASA7 species thermodynamics export completed.
+- Reference and generated OpenFOAM species data were uploaded as workflow artifacts.
+
+The exporter tests compare the generated NASA7 polynomial coefficients against Cantera's species Cp and enthalpy functions. This verifies the coefficient extraction and ordering. It does **not** yet verify OpenFOAM's compiled JANAF implementation or the runtime field mapping.

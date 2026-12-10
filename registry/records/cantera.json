@@ -96,7 +96,7 @@
     "evidence_url": "https://cantera.org/stable/reference/releasenotes/v3.2.html"
   },
   "lifecycle": "under_review",
-  "compatibility": "not_assessed",
+  "compatibility": "metadata_only",
   "assessment": {
     "date": "2026-12-10",
     "assessor": "Model of Reality project research",
@@ -106,13 +106,18 @@
       "https://github.com/Cantera/cantera/blob/main/License.txt",
       "https://cantera.org/stable/reference/index.html",
       "https://cantera.org/3.2/install/index.html",
-      "https://cantera.org/stable/reference/releasenotes/v3.2.html"
+      "https://cantera.org/stable/reference/releasenotes/v3.2.html",
+      "Report: registry/reports/cantera-2026-12-10.json"
     ],
     "limitations": [
       "Source, license text, documented interfaces, and stable release information were reviewed.",
       "No installation, interface execution, data exchange, coupling, reproducibility, invariant, or benchmark tests were run.",
-      "The license SPDX mapping is inferred from the license text and should be confirmed during formal legal review."
-    ]
+      "The license SPDX mapping is inferred from the license text and should be confirmed during formal legal review.",
+      "This report records desk research only.",
+      "No installation, runtime interface, data exchange, coupling, reproducibility, invariant, or scientific benchmark test was run.",
+      "This status is not evidence of technical compatibility or scientific validity."
+    ],
+    "report_id": "cantera-2026-12-10"
   },
   "version": "3.2.0"
 }

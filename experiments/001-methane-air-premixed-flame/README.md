@@ -121,7 +121,7 @@ Velocity is not an input to a homogeneous chemistry reactor. OpenFOAM retains ve
 | `mass_fractions` | Updated species mass fractions | dimensionless 2-D array | Yes |
 | `viscosity` | Dynamic viscosity | Pa s[] | Yes |
 | `thermal_conductivity` | Thermal conductivity | W/(m K)[] | Yes |
-| `mass_diffusion_coefficients` | Mixture-averaged, mass-based species diffusivities | m2/s 2-D array | Yes |
+| `mass_diffusion_coefficients_mass` | Mixture-averaged, mass-based species diffusivities | m2/s 2-D array | Yes |
 | `integrator_status` | Per-cell integration success/failure | enum[] | Yes |
 | `mechanism_id` | Mechanism identity and checksum | object | Yes |
 
@@ -273,6 +273,7 @@ No adapter code should be written until steps 1–6 are specified and the OpenFO
 - Cantera 1-D flame model reference: https://www.cantera.org/stable/reference/onedim/index.html
 - Cantera 3.2.0 1-D reacting-flow API: https://www.cantera.org/stable/python/onedim.html
 - Cantera 3.2.0 ideal-gas constant-volume reactor: https://www.cantera.org/3.2/python/zerodim.html
+- Cantera 3.2.0 reactor tutorial and GRI-Mech qualification: https://www.cantera.org/3.2/userguide/reactor-tutorial.html
 - Cantera 3.2.0 ideal-gas reactor energy and control-volume formulation: https://www.cantera.org/3.2/reference/reactors/ideal-gas-reactor.html
 - Cantera 3.2.0 mass-based mixture-averaged diffusion coefficients: https://cantera.org/3.2/python/transport.html
 - OpenFOAM Foundation v14 release notes: https://openfoam.org/version/14/

@@ -202,7 +202,7 @@ def write_reaction_species(reactions_file: Path, species: list[str]) -> None:
 
 def set_pimple_controls(path: Path) -> None:
     text = path.read_text(encoding="utf-8")
-    match = re.search(r"(?m)^\\s*PIMPLE\\s*\\{", text)
+    match = re.search(r"(?m)^\s*PIMPLE\s*\{", text)
     if not match:
         raise RuntimeError("Reference fvSolution has no PIMPLE dictionary")
     open_brace = text.find("{", match.start())
@@ -228,7 +228,7 @@ def set_pimple_controls(path: Path) -> None:
         "pRefValue": "100000",
     }
     for key, value in settings.items():
-        pattern = rf"(?m)^([ \\t]*{key}\\s+).+?;"
+        pattern = rf"(?m)^([ \t]*{key}\s+).+?;"
         block, count = re.subn(pattern, rf"\\g<1>{value};", block, count=1)
         if count == 0:
             block = "\\n" + f"    {key} {value};" + block

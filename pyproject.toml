@@ -18,6 +18,9 @@ dev = [
   "pytest-cov>=5,<7",
 ]
 
+[project.scripts]
+mor-registry = "mor_registry.cli:main"
+
 [tool.setuptools.packages.find]
 include = ["mor_registry*"]
 

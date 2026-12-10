@@ -8,7 +8,6 @@ version = "0.1.0"
 description = "Scientific model registry and evidence-based compatibility checks"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "License not yet selected" }
 dependencies = [
   "jsonschema>=4.21,<5",
 ]

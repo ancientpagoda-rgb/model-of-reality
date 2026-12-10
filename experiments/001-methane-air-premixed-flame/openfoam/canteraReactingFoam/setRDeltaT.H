@@ -1,6 +1,5 @@
 // Experiment 001: flow-Courant local time-step control only.
-// The stock reactingFoam header also uses Qdot and reaction->R(Yi). Those
-// chemistry time scales are not valid when Cantera owns chemistry.
+// Do not use the stock chemistry-dependent time scales when Cantera owns chemistry.
 
 {
     volScalarField& rDeltaT = trDeltaT.ref();

@@ -1,0 +1,21 @@
+{
+  "id":"helics","name":"HELICS","domain":["co-simulation","distributed-simulation","cyber-physical-systems"],
+  "purpose":"Cross-platform co-simulation framework that coordinates external simulator processes, exchanges data, and synchronizes simulation time. HELICS is an integration framework, not a domain physics simulator.",
+  "source":{"repository_url":"https://github.com/GMLC-TDC/HELICS","documentation_url":"https://docs.helics.org/en/latest/","website_url":"https://helics.org/"},
+  "license":{"spdx_id":"BSD-3-Clause","license_url":"https://github.com/GMLC-TDC/HELICS/blob/main/LICENSE","notes":"The repository includes an explicit BSD 3-Clause license. Review bundled and external dependency licenses separately.","verified":true},
+  "implementation":{"languages":["C++"],"runtimes":["C++ runtime; language bindings are separately installed"],"platforms":["Linux","Windows","macOS"],"hardware":[],"dependencies":[]},
+  "interfaces":[
+    {"kind":"C++ API","description":"Native API for federates and framework integration.","documentation_url":"https://docs.helics.org/en/latest/"},
+    {"kind":"C API","description":"C API for federates and bindings.","documentation_url":"https://docs.helics.org/en/latest/references/api-reference/index.html"},
+    {"kind":"Python API","description":"PyHELICS CFFI interface to the HELICS C API.","documentation_url":"https://github.com/GMLC-TDC/pyhelics"},
+    {"kind":"Java, Octave, Julia, MATLAB, and Simulink bindings","description":"Project README links to language-specific bindings; some additional bindings are described as experimental.","documentation_url":"https://docs.helics.org/en/latest/user-guide/installation/language.html"}
+  ],
+  "variables":[],
+  "scales":{"temporal":"Supports event-driven and time-series co-simulation with explicit time coordination; details depend on federation configuration."},
+  "benchmarks":[],
+  "limitations":["HELICS does not supply the domain equations or physical validity of the simulators that it connects.","A successful HELICS exchange does not prove that exchanged values have compatible meanings, units, coordinate frames, or validity regimes.","Native or external adapters are required for domain simulators that do not already expose a compatible HELICS interface."],
+  "assumptions":["HELICS is assessed as an orchestration and exchange layer, not as a scientific model."],
+  "maintenance":{"status":"active","last_release":null,"last_commit_date":null,"evidence_url":"https://github.com/GMLC-TDC/HELICS"},
+  "lifecycle":"under_review","compatibility":"not_assessed",
+  "assessment":{"date":"2026-12-10","assessor":"Model of Reality project research","environment":"Desk research only; no candidate code executed.","evidence":["https://github.com/GMLC-TDC/HELICS","https://github.com/GMLC-TDC/HELICS/blob/main/LICENSE","https://docs.helics.org/en/latest/","https://docs.helics.org/en/latest/quick_start/quick_start_index.html","https://github.com/GMLC-TDC/pyhelics"],"limitations":["Repository identity, BSD-3-Clause license, cross-platform scope, APIs, and example federation workflow were reviewed.","No installation, interface execution, data exchange, coupling, reproducibility, invariant, or benchmark tests were run.","Maintenance status is provisionally active based on the current public repository and documentation; exact release recency was not recorded."]}
+}

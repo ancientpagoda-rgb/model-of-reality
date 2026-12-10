@@ -102,6 +102,7 @@ def add_check(report_id: str, check_id: str, category: str, status: str,
     check = {"check_id": safe_id(check_id), "category": category, "status": status,
              "summary": summary, "evidence": evidence or []}
     report["checks"].append(check)
+    report["resulting_status"] = derive_status(report)
     errors = validate_document(report, "compatibility-report.schema.json")
     if errors:
         raise ValueError("Check would make report invalid: " + "; ".join(errors))
@@ -137,12 +138,15 @@ def assess(report_id: str) -> tuple[dict[str, Any], Path]:
     model_path = RECORDS / f"{safe_id(report['model_id'])}.json"
     model = _read(model_path)
     model["compatibility"] = report["resulting_status"]
+    previous_assessment = model.get("assessment", {})
+    prior_evidence = previous_assessment.get("evidence", [])
+    prior_limitations = previous_assessment.get("limitations", [])
     model["assessment"] = {
         "date": report["assessment_date"],
         "assessor": "Model of Reality assessment workflow",
         "environment": f"{report['environment']['os']} / {report['environment']['architecture']}",
-        "evidence": [f"Report: registry/reports/{report_path.name}"],
-        "limitations": report.get("limitations", []),
+        "evidence": list(dict.fromkeys(prior_evidence + [f"Report: registry/reports/{report_path.name}"])),
+        "limitations": list(dict.fromkeys(prior_limitations + report.get("limitations", []))),
         "report_id": report["report_id"],
     }
     model_errors = validate_document(model, "model.schema.json")

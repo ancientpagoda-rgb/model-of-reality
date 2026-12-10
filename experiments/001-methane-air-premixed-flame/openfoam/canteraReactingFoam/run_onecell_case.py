@@ -258,6 +258,7 @@ def main() -> None:
 
     if args.case.exists():
         shutil.rmtree(args.case)
+    args.case.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(tutorial, args.case)
     case = args.case.resolve()
     (case / "constant/polyMesh").mkdir(parents=True, exist_ok=True)

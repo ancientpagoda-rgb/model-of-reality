@@ -1,3 +1,5 @@
+#include "IOmanip.H"
+
 // Apply one completed Cantera chemistry substep.
 // The external worker must write these OpenFOAM fields into the current time
 // directory before this include is reached:

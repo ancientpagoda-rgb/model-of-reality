@@ -31,6 +31,8 @@ jobs:
         run: python -m pytest -q tests/experiment001
       - name: Run standalone Cantera 1-D reference
         run: python experiments/001-methane-air-premixed-flame/cantera_reference.py --output-dir artifacts/experiment-001-reference
+      - name: Generate OpenFOAM NASA7 species thermodynamics
+        run: python experiments/001-methane-air-premixed-flame/generate_openfoam_thermo.py --output artifacts/experiment-001-reference/gri30-species-thermo.inc
       - name: Upload reference artifacts
         uses: actions/upload-artifact@v4
         with:

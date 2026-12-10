@@ -56,3 +56,11 @@ def test_openfoam_species_flux_closure_has_runtime_face_check():
     assert "jCorrectedPhiSum.boundaryField()" in source
     assert "correctedFluxRelativeError > 1e-10" in source
     assert "Corrected species diffusion fluxes do not sum to zero" in source
+
+
+
+def test_state_update_refreshes_sensible_enthalpy_before_thermo_correct():
+    source = (OVERLAY / "CanteraStateUpdate.H").read_text()
+    refresh = "thermo.he() = thermo.he(p, thermo.T());"
+    assert refresh in source
+    assert source.index(refresh) < source.index("thermo.correct();")

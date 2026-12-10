@@ -47,4 +47,27 @@ jobs:
           test "$source_status" -eq 0
           test "$WM_PROJECT_VERSION" = "v2412" -o "$WM_PROJECT_VERSION" = "2412"
           bash experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/build.sh
-          test -x "$WM_PROJECT_USER_DIR/applications/bin/canteraReactingFoam" || command -v canteraReactingFoam
+          solver_dir="$WM_PROJECT_USER_DIR/applications/solvers/canteraReactingFoam"
+          test -f "$solver_dir/reactingFoam.C"
+          test -f "$WM_PROJECT_USER_DIR/applications/bin/canteraReactingFoam" || command -v canteraReactingFoam
+      - name: Audit generated solver chemistry and state-update path
+        shell: bash
+        run: |
+          set -euo pipefail
+          solver_dir="$WM_PROJECT_USER_DIR/applications/solvers/canteraReactingFoam"
+          ! grep -Eq 'CombustionModel|Qdot' "$solver_dir/createFields.H"
+          ! grep -Eq 'reaction->R|reaction->Qdot|Qdot' "$solver_dir/YEqn.H" "$solver_dir/EEqn.H" "$solver_dir/setRDeltaT.H"
+          python3 - "$solver_dir/reactingFoam.C" <<'PY'
+          from pathlib import Path
+          import sys
+
+          source = Path(sys.argv[1]).read_text()
+          include = '#include "CanteraStateUpdate.H"'
+          marker = "rho = thermo.rho();"
+          assert source.count(include) == 1, "state updater must be included exactly once"
+          assert source.count(marker) == 1, "unexpected density refresh structure"
+          assert source.index(include) < source.index(marker), "state update must precede density refresh"
+          assert source.index("while (pimple.loop())") < source.index(include), "state update must follow PIMPLE loop entry"
+          assert source.index("runTime.write()") > source.index(include), "state update must precede field write"
+          print("Generated solver source audit passed")
+          PY

@@ -193,6 +193,12 @@ def write_thermo(gas: ct.Solution, path: Path) -> None:
             f"        Tcommon {coeffs[0]:.17g};",
             "        highCpCoeffs (" + " ".join(f"{x:.17g}" for x in coeffs[1:8]) + ");",
             "        lowCpCoeffs (" + " ".join(f"{x:.17g}" for x in coeffs[8:15]) + ");",
+            "    }",
+            "    transport", "    {",
+            # Placeholder Sutherland coefficients from the pinned v2412 GRI tutorial.
+            # Cantera viscosity is not yet coupled to the momentum equation.
+            "        As 1.67212e-06;",
+            "        Ts 170.672;",
             "    }", "}", "",
         ])
     path.write_text("\n".join(lines), encoding="utf-8")

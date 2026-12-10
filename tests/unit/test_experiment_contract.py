@@ -16,7 +16,7 @@ def test_first_reacting_flow_contract_is_valid_json_and_scoped():
     assert contract["software"]["openfoam"]["version"] == "v2412"
     assert contract["software"]["openfoam"]["solver"] == "reactingFoam"
     assert contract["software"]["openfoam"]["solver_selection_status"] == "selected_unverified"
-    assert contract["implementation"]["adapter_status"] == "not_started"
+    assert contract["implementation"]["adapter_status"] == "cantera_side_batch_adapter_implemented_openfoam_side_adapter_not_started"
 
 
 def test_exchange_contract_covers_required_physical_dimensions():

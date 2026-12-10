@@ -92,5 +92,6 @@
       "No installation, interface execution, data exchange, coupling, reproducibility, invariant, or benchmark tests were run.",
       "Maintenance status is provisionally active based on the current public repository and documentation; exact release recency was not recorded."
     ]
-  }
+  },
+  "version": "3.7.1"
 }

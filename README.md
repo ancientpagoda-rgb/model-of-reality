@@ -58,7 +58,7 @@ mor-registry add-check REPORT_ID --id metadata --category metadata --status pass
 mor-registry assess REPORT_ID
 ```
 
-See [the complete workflow guide](docs/registry-workflow.md). The command reports the actual report ID. A status is never granted by a manual label alone.
+See [the complete workflow guide](docs/registry-workflow.md) and the [first reacting-flow experiment specification](experiments/001-methane-air-premixed-flame/README.md), including its [machine-readable exchange contract](experiments/001-methane-air-premixed-flame/contract.json). The command reports the actual report ID. A status is never granted by a manual label alone.
 
 ## Specification
 

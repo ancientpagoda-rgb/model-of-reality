@@ -7,12 +7,16 @@ CONTRACT = ROOT / "experiments/001-methane-air-premixed-flame/contract.json"
 
 def test_first_reacting_flow_contract_is_valid_json_and_scoped():
     contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    assert contract["status"] == "specification_only"
+    assert contract["status"] == "solver_selected_validation_pending"
     assert contract["experiment_id"] == "001-methane-air-premixed-flame"
     assert contract["physical_case"]["equivalence_ratio"] == 1.0
     assert contract["physical_case"]["initial_pressure_Pa"] == 100000.0
     assert contract["physical_case"]["mechanism_file"] == "gri30.yaml"
-    assert contract["software"]["openfoam"]["version_selection_status"] == "blocked_pending_solver_fit_review"
+    assert contract["software"]["openfoam"]["edition"] == "OpenCFD"
+    assert contract["software"]["openfoam"]["version"] == "v2412"
+    assert contract["software"]["openfoam"]["solver"] == "reactingFoam"
+    assert contract["software"]["openfoam"]["solver_selection_status"] == "selected_unverified"
+    assert contract["implementation"]["adapter_status"] == "not_started"
 
 
 def test_exchange_contract_covers_required_physical_dimensions():

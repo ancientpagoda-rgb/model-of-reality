@@ -21,7 +21,7 @@ GATES = {
     "interface_verified": {"metadata", "license", "installation", "interface"},
     "data_exchange_verified": {"metadata", "license", "installation", "interface", "schema", "units", "coordinates", "time", "serialization", "transport", "exchange"},
     "coupling_verified": {"metadata", "license", "installation", "interface", "schema", "units", "coordinates", "time", "serialization", "transport", "exchange", "coupling"},
-    "scientifically_validated": {"metadata", "license", "installation", "interface", "schema", "units", "time", "exchange", "coupling", "reproducibility", "invariant", "benchmark"},
+    "scientifically_validated": {"metadata", "license", "installation", "interface", "schema", "units", "coordinates", "time", "serialization", "transport", "exchange", "coupling", "reproducibility", "invariant", "benchmark"},
 }
 BLOCKING_CATEGORIES = {"license", "installation", "platform", "interface", "schema", "units", "coordinates", "time", "transport", "exchange", "coupling"}
 

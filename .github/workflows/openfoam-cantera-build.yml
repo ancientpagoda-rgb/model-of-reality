@@ -58,8 +58,10 @@ jobs:
       - name: Run one-cell Cantera/OpenFOAM state-parity case
         shell: bash
         run: |
-          set -euo pipefail
+          set -eo pipefail
+          set +u
           source "$OPENFOAM_BASHRC"
+          set -u
           tutorial_root="$FOAM_TUTORIALS/combustion/reactingFoam/laminar"
           test -d "$tutorial_root"
           python3 experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/run_onecell_case.py \
@@ -76,8 +78,10 @@ jobs:
       - name: Audit generated solver chemistry and state-update path
         shell: bash
         run: |
-          set -euo pipefail
+          set -eo pipefail
+          set +u
           source "$OPENFOAM_BASHRC"
+          set -u
           solver_dir="$WM_PROJECT_USER_DIR/applications/solvers/canteraReactingFoam"
           ! grep -Eq 'CombustionModel|Qdot' "$solver_dir/createFields.H"
           ! grep -Eq 'reaction->R|reaction->Qdot|Qdot' "$solver_dir/YEqn.H" "$solver_dir/EEqn.H" "$solver_dir/setRDeltaT.H"

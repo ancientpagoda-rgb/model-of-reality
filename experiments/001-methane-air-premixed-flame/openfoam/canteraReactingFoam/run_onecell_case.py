@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""Build and run a one-cell OpenCFD v2412/Cantera state-parity case."""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+import cantera as ct
+
+
+def run(command: list[str], cwd: Path, log: Path | None = None) -> str:
+    result = subprocess.run(
+        command, cwd=cwd, text=True, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, check=False,
+    )
+    if log:
+        log.write_text(result.stdout, encoding="utf-8")
+    if result.returncode:
+        raise RuntimeError(
+            f"Command failed ({result.returncode}): {' '.join(command)}\n"
+            f"{result.stdout[-12000:]}"
+        )
+    return result.stdout
+
+
+def replace_entry(text: str, key: str, value: str) -> str:
+    pattern = rf"(?m)^(\s*{re.escape(key)}\s+).+?;"
+    changed, count = re.subn(pattern, rf"\g<1>{value};", text, count=1)
+    if count != 1:
+        raise RuntimeError(f"Could not replace dictionary entry {key}")
+    return changed
+
+
+def foam_scalar(name: str, dimensions: str, value: float, patches: list[tuple[str, str]]) -> str:
+    boundary = []
+    for patch, patch_type in patches:
+        kind = "empty" if patch_type == "empty" else "zeroGradient"
+        boundary.append(f"    {patch}\n    {{\n        type {kind};\n    }}")
+    return f"""FoamFile
+{{
+    version 2.0;
+    format ascii;
+    class volScalarField;
+    location "1e-06";
+    object {name};
+}}
+dimensions {dimensions};
+internalField uniform {value:.17g};
+boundaryField
+{{
+{chr(10).join(boundary)}
+}}
+"""
+
+
+def foam_vector(name: str, dimensions: str, value: str, patches: list[tuple[str, str]]) -> str:
+    boundary = []
+    for patch, patch_type in patches:
+        kind = "empty" if patch_type == "empty" else "zeroGradient"
+        boundary.append(f"    {patch}\n    {{\n        type {kind};\n    }}")
+    return f"""FoamFile
+{{
+    version 2.0;
+    format ascii;
+    class volVectorField;
+    location "0";
+    object {name};
+}}
+dimensions {dimensions};
+internalField uniform {value};
+boundaryField
+{{
+{chr(10).join(boundary)}
+}}
+"""
+
+
+def boundary_patches(path: Path) -> list[tuple[str, str]]:
+    text = path.read_text(encoding="utf-8")
+    matches = re.findall(
+        r"(?m)^\s*([A-Za-z_][A-Za-z0-9_]*)\s*\n\s*\{\s*\n\s*type\s+([A-Za-z0-9_]+)\s*;",
+        text,
+    )
+    if not matches:
+        raise RuntimeError("Could not read patch names from constant/polyMesh/boundary")
+    return matches
+
+
+def make_one_hex(block_mesh: Path) -> None:
+    text = block_mesh.read_text(encoding="utf-8")
+    pattern = r"(hex\s*\([^)]*\)\s*)\(\s*\d+\s+\d+\s+\d+\s*\)"
+    changed, count = re.subn(pattern, r"\g<1>(1 1 1)", text)
+    if count != 1:
+        raise RuntimeError(
+            f"Expected one hex block in the reference tutorial; found {count}. "
+            "Do not silently claim a one-cell test."
+        )
+    block_mesh.write_text(changed, encoding="utf-8")
+
+
+def write_thermo(gas: ct.Solution, path: Path) -> None:
+    lines = [
+        "// Cantera 3.2.0 GRI-Mech 3.0 NASA7 coefficients.",
+        "// sensibleEnthalpy thermo mapping; absolute energy is checked separately.",
+        "",
+    ]
+    for i, name in enumerate(gas.species_names):
+        sp = gas.species(i)
+        coeffs = [float(x) for x in sp.thermo.coeffs]
+        if len(coeffs) != 15:
+            raise RuntimeError(f"{name}: expected NASA7 coefficients")
+        lines.extend([
+            name, "{",
+            "    specie", "    {",
+            "        nMoles 1;",
+            f"        molWeight {float(gas.molecular_weights[i]):.17g};",
+            "    }",
+            "    thermodynamics", "    {",
+            f"        Tlow {float(sp.thermo.min_temp):.17g};",
+            f"        Thigh {float(sp.thermo.max_temp):.17g};",
+            f"        Tcommon {coeffs[0]:.17g};",
+            "        highCpCoeffs (" + " ".join(f"{x:.17g}" for x in coeffs[1:8]) + ");",
+            "        lowCpCoeffs (" + " ".join(f"{x:.17g}" for x in coeffs[8:15]) + ");",
+            "    }", "}", "",
+        ])
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_reaction_species(reactions_file: Path, species: list[str]) -> None:
+    text = reactions_file.read_text(encoding="utf-8")
+    pattern = r"(?s)(\bspecies\s*\()\s*.*?(\)\s*;)"
+    changed, count = re.subn(
+        pattern,
+        lambda m: m.group(1) + "\n    " + "\n    ".join(species) + "\n" + m.group(2),
+        text,
+        count=1,
+    )
+    if count != 1:
+        raise RuntimeError(f"Could not locate species list in {reactions_file}")
+    reactions_file.write_text(changed, encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--tutorial-root", type=Path, required=True)
+    parser.add_argument("--case", type=Path, required=True)
+    parser.add_argument("--report", type=Path, required=True)
+    args = parser.parse_args()
+
+    candidates = sorted(args.tutorial_root.glob("*GRI*"))
+    tutorial = next(
+        (p for p in candidates if (p / "system/blockMeshDict").is_file()
+         and (p / "constant/thermophysicalProperties").is_file()
+         and (p / "0/Ydefault").is_file()),
+        None,
+    )
+    if tutorial is None:
+        raise RuntimeError(
+            f"No GRI reactingFoam tutorial with blockMeshDict, thermophysicalProperties "
+            f"and 0/Ydefault under {args.tutorial_root}"
+        )
+
+    if args.case.exists():
+        shutil.rmtree(args.case)
+    shutil.copytree(tutorial, args.case)
+    case = args.case.resolve()
+    (case / "constant/polyMesh").mkdir(parents=True, exist_ok=True)
+
+    gas = ct.Solution("gri30.yaml", transport_model="mixture-averaged")
+    gas.TPX = 298.0, 100000.0, "CH4:1, O2:2, N2:7.52"
+    initial_y = gas.Y.copy()
+    reactor = ct.IdealGasReactor(gas, energy="on", volume=1.0, clone=True)
+    network = ct.ReactorNet([reactor])
+    dt = 1e-6
+    network.advance(dt)
+    phase = reactor.phase
+    transport = ct.Solution("gri30.yaml", transport_model="mixture-averaged")
+    transport.TPY = phase.T, phase.P, phase.Y
+
+    thermo = case / "constant/thermo.compressibleGasGRI"
+    write_thermo(gas, thermo)
+    thermophysical = case / "constant/thermophysicalProperties"
+    thermo_text = thermophysical.read_text(encoding="utf-8")
+    thermo_text = re.sub(
+        r'foamChemistryThermoFile\s+"[^"]+";',
+        'foamChemistryThermoFile "<constant>/thermo.compressibleGasGRI";',
+        thermo_text,
+    )
+    thermophysical.write_text(thermo_text, encoding="utf-8")
+
+    reactions = case / "constant/reactionsGRI"
+    if not reactions.is_file():
+        reactions = case / "constant/reactions"
+    if not reactions.is_file():
+        raise RuntimeError("Tutorial does not contain a GRI reactions dictionary")
+    write_reaction_species(reactions, list(gas.species_names))
+
+    block_mesh = case / "system/blockMeshDict"
+    make_one_hex(block_mesh)
+
+    control = case / "system/controlDict"
+    control_text = control.read_text(encoding="utf-8")
+    control_text = replace_entry(control_text, "application", "canteraReactingFoam")
+    control_text = replace_entry(control_text, "startFrom", "startTime")
+    control_text = replace_entry(control_text, "startTime", "0")
+    control_text = replace_entry(control_text, "stopAt", "endTime")
+    control_text = replace_entry(control_text, "endTime", "1e-6")
+    control_text = replace_entry(control_text, "deltaT", "1e-6")
+    control_text = replace_entry(control_text, "writeControl", "timeStep")
+    control_text = replace_entry(control_text, "writeInterval", "1")
+    control_text = replace_entry(control_text, "adjustTimeStep", "no")
+    control_text = replace_entry(control_text, "timeFormat", "general")
+    control_text = replace_entry(control_text, "timePrecision", "6")
+    control.write_text(control_text, encoding="utf-8")
+
+    run(["blockMesh", "-case", str(case)], case, case / "log.blockMesh")
+    mesh_check = run(["checkMesh", "-case", str(case)], case, case / "log.checkMesh")
+    if not re.search(r"cells:\s*1\b", mesh_check):
+        raise RuntimeError("Generated mesh does not contain exactly one cell")
+
+    patches = boundary_patches(case / "constant/polyMesh/boundary")
+    zero = case / "0"
+    zero.mkdir(exist_ok=True)
+    for item in zero.glob("*"):
+        if item.is_file() and item.name not in {"p", "U", "T"}:
+            item.unlink()
+
+    (zero / "p").write_text(
+        foam_scalar("p", "[1 -1 -2 0 0 0 0]", 100000.0, patches),
+        encoding="utf-8",
+    )
+    (zero / "T").write_text(
+        foam_scalar("T", "[0 0 0 1 0 0 0]", 298.0, patches),
+        encoding="utf-8",
+    )
+    (zero / "U").write_text(
+        foam_vector("U", "[0 1 -1 0 0 0 0]", "(0 0 0)", patches),
+        encoding="utf-8",
+    )
+    for name, y in zip(gas.species_names, initial_y):
+        (zero / name).write_text(
+            foam_scalar(name, "[0 0 0 0 0 0 0]", float(y), patches),
+            encoding="utf-8",
+        )
+
+    time_dir = case / "1e-06"
+    time_dir.mkdir(exist_ok=True)
+    values = {
+        "canteraT": ("[0 0 0 1 0 0 0]", float(phase.T)),
+        "canteraP": ("[1 -1 -2 0 0 0 0]", float(phase.P)),
+        "canteraRho": ("[1 -3 0 0 0 0 0]", float(phase.density)),
+        "canteraInternalEnergy": ("[0 2 -2 0 0 0 0]", float(phase.int_energy_mass)),
+        "canteraKappa": ("[1 1 -3 -1 0 0 0]", float(transport.thermal_conductivity)),
+        "canteraCpMass": ("[0 2 -2 -1 0 0 0]", float(transport.cp_mass)),
+    }
+    for name, (dims, value) in values.items():
+        (time_dir / name).write_text(
+            foam_scalar(name, dims, value, patches), encoding="utf-8"
+        )
+    for i, name in enumerate(gas.species_names):
+        (time_dir / f"canteraY_{name}").write_text(
+            foam_scalar(f"canteraY_{name}", "[0 0 0 0 0 0 0]", float(phase.Y[i]), patches),
+            encoding="utf-8",
+        )
+        (time_dir / f"canteraD_{name}").write_text(
+            foam_scalar(
+                f"canteraD_{name}", "[0 2 -1 0 0 0 0]",
+                float(transport.mix_diff_coeffs_mass[i]), patches,
+            ),
+            encoding="utf-8",
+        )
+
+    log = case / "log.canteraReactingFoam"
+    output = run(
+        ["canteraReactingFoam", "-case", str(case)],
+        case, log,
+    )
+    match = re.search(
+        r"Cantera state check: max relative density error = ([^, ]+), "
+        r"max relative absolute internal-energy error = ([^\s]+)",
+        output,
+    )
+    if not match:
+        raise RuntimeError(
+            "Solver did not print its thermodynamic parity metrics. "
+            f"See {log}\n{output[-10000:]}"
+        )
+    rho_error, u_error = map(float, match.groups())
+    if rho_error > 1e-8 or u_error > 1e-8:
+        raise RuntimeError(f"Parity failed: rho={rho_error}, u={u_error}")
+    if "Corrected species diffusion flux check:" not in output:
+        raise RuntimeError("Solver did not execute the face-flux closure check")
+    if "End" not in output:
+        raise RuntimeError("Solver did not complete its time loop")
+
+    report = {
+        "test": "Experiment 001 one-cell OpenFOAM v2412 state mapping",
+        "tutorial": tutorial.name,
+        "mesh_cells": 1,
+        "mechanism": "GRI-Mech 3.0",
+        "cantera_version": ct.__version__,
+        "temperature_K": float(phase.T),
+        "pressure_Pa": float(phase.P),
+        "density_kg_m3": float(phase.density),
+        "absolute_internal_energy_J_kg": float(phase.int_energy_mass),
+        "species_count": int(gas.n_species),
+        "mass_fraction_sum": float(sum(phase.Y)),
+        "max_relative_density_error": rho_error,
+        "max_relative_absolute_internal_energy_error": u_error,
+        "species_diffusion_flux_check_executed": True,
+        "solver_completed": True,
+        "log_file": str(log),
+    }
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()

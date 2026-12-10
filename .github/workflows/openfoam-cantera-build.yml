@@ -47,6 +47,7 @@ jobs:
           set -e
           test "$source_status" -eq 0
           test "$WM_PROJECT_VERSION" = "v2412" -o "$WM_PROJECT_VERSION" = "2412"
+          bash experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/patch_thermodynamic_constant.sh
           bash experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/build.sh
           solver_dir="$WM_PROJECT_USER_DIR/applications/solvers/canteraReactingFoam"
           test -f "$solver_dir/reactingFoam.C"

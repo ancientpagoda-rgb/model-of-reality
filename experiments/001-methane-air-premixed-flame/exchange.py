@@ -226,5 +226,5 @@ def validate_response(request: dict, response: dict) -> None:
     ):
         if len(response[field]) != len(request["cell_ids"]):
             raise ValueError(f"response {field} length does not match cell_ids")
-    if response["integrator_status"] != ["success"]:
-        raise ValueError("chemistry integrator did not report success")
+    if any(status != "success" for status in response["integrator_status"]):
+        raise ValueError("one or more chemistry integrators did not report success")

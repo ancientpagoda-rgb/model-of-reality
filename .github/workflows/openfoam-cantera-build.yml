@@ -80,7 +80,7 @@ jobs:
           path: artifacts/experiment-001-onecell/
           if-no-files-found: error
       - name: Audit generated solver chemistry and state-update path
-        if: steps.build.outcome == 'success'
+        if: always() && steps.build.outcome == 'success'
         shell: bash
         run: |
           set +e

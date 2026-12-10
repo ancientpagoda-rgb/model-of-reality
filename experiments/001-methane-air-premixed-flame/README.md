@@ -10,10 +10,12 @@ Use a one-dimensional, planar, laminar, adiabatic, premixed methane–air flame 
 The three projects have distinct roles:
 
 - **Cantera 3.2.0:** detailed gas chemistry, thermodynamics, and mixture-averaged transport properties. It also supplies the independent 1-D flame reference calculation.
-- **OpenFOAM Foundation Edition 14:** finite-volume flow, pressure, velocity, species transport, and energy transport.
+- **OpenFOAM Foundation Edition 14:** finite-volume framework for flow and transport. Its v14 combustion module `XiFluid` is a premixed RANS flame-progress/flame-wrinkling model, not the detailed species-resolved laminar GRI-Mech solver needed here. It is not selected for this case.
 - **HELICS 3.7.1:** time coordination and message transport between the two simulator processes.
 
 This is a proposed integration experiment, not a claim that these versions already interoperate. The exact OpenFOAM Foundation v14 solver and its extension points must be confirmed from that release's source before implementation. Do not assume that a solver name or API from OpenCFD, an older Foundation release, or another fork applies to Foundation v14.
+
+**Version-specific finding:** the Foundation v14 release notes identify a rewritten `XiFluid` combustion solver. Its source guide describes a compressible premixed/partially-premixed RANS model based on Weller's b-Xi approach, with a flame-speed model and flame-wrinkling model. That is not the detailed finite-rate, per-species GRI-Mech formulation required by this experiment. The likely Foundation v14 route is a custom laminar reacting solver/module built on the finite-volume fluid, thermodynamics, and transport components. This is a significant implementation task. Before choosing it, compare that route with a separately versioned OpenFOAM release/edition that already exposes a suitable detailed-chemistry solver. No choice is made here.
 
 ### In scope
 
@@ -57,7 +59,7 @@ O2  : 2.0
 N2  : 7.52
 ```
 
-This is stoichiometric methane with dry air. The mechanism file, its checksum, Cantera version, and complete species ordering must be recorded in every run manifest. Do not assume that a species index has the same meaning in both programs.
+This is stoichiometric methane with dry air. The mechanism file, its checksum, Cantera version, and complete species ordering must be recorded in every run manifest. GRI-Mech 3.0 is used here as a familiar integration-test mechanism; Cantera's reactor tutorial explicitly warns that it is not recommended for research use. This experiment cannot establish general predictive accuracy for methane combustion. Do not assume that a species index has the same meaning in both programs.
 
 The 0.030 m length is an initial domain size, consistent with a documented Cantera flame example. It is not accepted as sufficient until the inlet/outlet boundary sensitivity test passes.
 
@@ -123,7 +125,7 @@ Velocity is not an input to a homogeneous chemistry reactor. OpenFOAM retains ve
 | `integrator_status` | Per-cell integration success/failure | enum[] | Yes |
 | `mechanism_id` | Mechanism identity and checksum | object | Yes |
 
-The OpenFOAM transport implementation must use the returned transport properties with a documented mixture-averaged mass-flux correction so that the sum of species diffusion fluxes is zero. The exact Cantera property/API used for mass-based mixture diffusion coefficients must be verified against Cantera 3.2.0 during the implementation test. Do not substitute mole-based coefficients without an explicit conversion.
+The OpenFOAM transport implementation must use the returned transport properties with a documented mixture-averaged mass-flux correction so that the sum of species diffusion fluxes is zero. Cantera 3.2.0 documents `mix_diff_coeffs_mass` as the mixture-averaged diffusion coefficients that relate diffusive mass fluxes to gradients in species mass fractions. Use that property, not `mix_diff_coeffs` or `mix_diff_coeffs_mole`, unless a separately tested conversion is defined.
 
 ### 4.3 Species and field conventions
 
@@ -208,7 +210,7 @@ Initial target for steady global mass-flow imbalance: relative error (leq 10^{-4
 
 Run Cantera 3.2.0 `FreeFlame` with:
 
-- `gri30.yaml`
+- `gri30.yaml` (integration-test mechanism; not a recommended research mechanism)
 - (phi=1.0)
 - (T_u=298 mathrm{K})
 - (p=100{,}000 mathrm{Pa})
@@ -270,6 +272,11 @@ No adapter code should be written until steps 1–6 are specified and the OpenFO
 - Cantera 3.2.0 freely propagating methane–air flame example: https://cantera.org/stable/examples/python/onedim/flame_initial_guess.html
 - Cantera 1-D flame model reference: https://www.cantera.org/stable/reference/onedim/index.html
 - Cantera 3.2.0 1-D reacting-flow API: https://www.cantera.org/stable/python/onedim.html
+- Cantera 3.2.0 ideal-gas constant-volume reactor: https://www.cantera.org/3.2/python/zerodim.html
+- Cantera 3.2.0 ideal-gas reactor energy and control-volume formulation: https://www.cantera.org/3.2/reference/reactors/ideal-gas-reactor.html
+- Cantera 3.2.0 mass-based mixture-averaged diffusion coefficients: https://cantera.org/3.2/python/transport.html
+- OpenFOAM Foundation v14 release notes: https://openfoam.org/version/14/
+- OpenFOAM Foundation v14 XiFluid source guide: https://cpp.openfoam.org/v14/classFoam_1_1solvers_1_1XiFluid.html
 - HELICS interface configuration: https://docs.helics.org/en/latest/user-guide/fundamental_topics/interface_configuration.html
 - HELICS timing configuration: https://docs.helics.org/en/latest/user-guide/fundamental_topics/timing_configuration.html
 - HELICS federates: https://docs.helics.org/en/latest/user-guide/fundamental_topics/federates.html

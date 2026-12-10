@@ -201,6 +201,13 @@ def main() -> None:
     if not reactions.is_file():
         raise RuntimeError("Tutorial does not contain a GRI reactions dictionary")
     write_reaction_species(reactions, list(gas.species_names))
+    thermo_text = thermophysical.read_text(encoding="utf-8")
+    thermo_text = re.sub(
+        r'foamChemistryFile\\s+"[^"]+";',
+        f'foamChemistryFile "<constant>/{reactions.name}";',
+        thermo_text,
+    )
+    thermophysical.write_text(thermo_text, encoding="utf-8")
 
     block_mesh = case / "system/blockMeshDict"
     make_one_hex(block_mesh)

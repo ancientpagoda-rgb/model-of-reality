@@ -343,7 +343,7 @@ def main() -> None:
     control_text = replace_entry(control_text, "writeInterval", "1")
     control_text = replace_entry(control_text, "timeFormat", "general")
     control_text = replace_entry(control_text, "timePrecision", "6")
-    if re.search(r"(?m)^\\s*DimensionedConstants\\s*\\{", control_text):
+    if re.search(r"(?m)^\s*DimensionedConstants\s*\{", control_text):
         raise RuntimeError("Tutorial controlDict already defines DimensionedConstants; merge the Cantera R override explicitly")
     control_text += """
 DimensionedConstants

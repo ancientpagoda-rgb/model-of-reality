@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
+import re
 import shutil
 import tarfile
 import tempfile
@@ -94,6 +95,33 @@ def main() -> None:
         1,
     )
     main_cpp.write_text(source, encoding="utf-8")
+
+    # Remove the stock combustion-model construction and Qdot field. Cantera
+    # owns chemistry in this operator-split solver; leaving the OpenFOAM
+    # chemistry model active would create a second chemistry path.
+    create_fields = destination / "createFields.H"
+    fields_source = create_fields.read_text(encoding="utf-8")
+    fields_source, reaction_count = re.subn(
+        r'Info<<\\s*"Creating reaction model\\\\n"\\s*<<\\s*endl;\\s*'
+        r'autoPtr<\\s*CombustionModel<\\s*psiReactionThermo\\s*>\\s*>\\s*'
+        r'reaction\\s*\\(.*?\\n\\);',
+        "",
+        fields_source,
+        count=1,
+        flags=re.DOTALL,
+    )
+    fields_source, qdot_count = re.subn(
+        r'volScalarField\\s+Qdot\\s*\\(.*?\\n\\);',
+        "",
+        fields_source,
+        count=1,
+        flags=re.DOTALL,
+    )
+    if reaction_count != 1 or qdot_count != 1:
+        raise SystemExit(
+            "Unexpected v2412 createFields.H structure; refusing to leave an unverified chemistry source"
+        )
+    create_fields.write_text(fields_source, encoding="utf-8")
 
     make_files = destination / "Make/files"
     lines = make_files.read_text(encoding="utf-8").splitlines()

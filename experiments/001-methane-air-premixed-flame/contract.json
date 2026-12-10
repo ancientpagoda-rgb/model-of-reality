@@ -70,7 +70,7 @@
     "species_basis": "mass fractions",
     "numeric_format": "IEEE-754 binary64",
     "unit_system": "SI",
-    "energy_conversion": "Use OpenFOAM absoluteInternalEnergy and map Cantera phase.int_energy_mass to thermo.he(). Generate OpenFOAM species JANAF/NASA7 data from the same pinned gri30.yaml mechanism. Verify mixture internal energy at representative temperatures and compositions before live exchange. Disable/bypass OpenFOAM reaction->R(Yi) and Qdot for the Cantera-owned chemistry interval."
+    "energy_conversion": "Use OpenFOAM absoluteEnthalpy and map Cantera phase.enthalpy_mass to thermo.he(). The Cantera cell reactor still conserves internal energy during chemistry. Generate OpenFOAM species JANAF/NASA7 data from the same pinned gri30.yaml mechanism. Return cp_mass so the energy diffusion coefficient can be computed as thermal_conductivity/cp_mass. Verify enthalpy and Cp parity at representative temperatures and compositions. Disable/bypass OpenFOAM reaction->R(Yi) and Qdot for the Cantera-owned chemistry interval."
   },
   "fields": {
     "openfoam_to_cantera": [
@@ -139,6 +139,14 @@
       [
         "density",
         "kg/m3"
+      ],
+      [
+        "absolute_enthalpy",
+        "J/kg"
+      ],
+      [
+        "cp_mass",
+        "J/(kg K)"
       ],
       [
         "mass_fractions",
@@ -251,7 +259,7 @@
     "reference_status": "solved_grid_and_domain_convergence_pending",
     "ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612192163",
     "general_ci_status": "passed_23_tests_registry_validation_passed",
-    "energy_mapping_status": "design_selected_absolute_internal_energy_nasa7_parity_test_pending",
+    "energy_mapping_status": "absolute_enthalpy_nasa7_parity_test_pending",
     "cantera_adapter": "experiments/001-methane-air-premixed-flame/cantera_adapter.py",
     "cantera_worker": "experiments/001-methane-air-premixed-flame/cantera_worker.py",
     "adapter_tests": "tests/experiment001/test_cantera_adapter.py",

@@ -59,6 +59,96 @@ forAll(Y, i)
        *mesh.magSf();
 }
 
+// Independently verify the corrected diffusion flux sum on every internal
+// and boundary face. This check includes the inert species and catches
+// inconsistent boundary mass-fraction closure.
+surfaceScalarField jCorrectedPhiSum
+(
+    IOobject
+    (
+        "jCorrectedPhiSum",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimMass/dimTime, Zero)
+);
+
+surfaceScalarField jStarPhiAbsSum
+(
+    IOobject
+    (
+        "jStarPhiAbsSum",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimMass/dimTime, Zero)
+);
+
+forAll(Y, i)
+{
+    tmp<surfaceScalarField> tjStarPhi
+    (
+        -fvc::interpolate(rho*canteraD[i])
+       *fvc::snGrad(Y[i])
+       *mesh.magSf()
+    );
+
+    jCorrectedPhiSum +=
+        tjStarPhi()
+      - fvc::interpolate(Y[i])*jStarPhiSum;
+    jStarPhiAbsSum += mag(tjStarPhi());
+}
+
+scalar maxCorrectedFlux = 0;
+scalar maxProvisionalFlux = 0;
+
+forAll(jCorrectedPhiSum, facei)
+{
+    maxCorrectedFlux =
+        max(maxCorrectedFlux, mag(jCorrectedPhiSum[facei]));
+    maxProvisionalFlux =
+        max(maxProvisionalFlux, jStarPhiAbsSum[facei]);
+}
+
+forAll(jCorrectedPhiSum.boundaryField(), patchi)
+{
+    forAll(jCorrectedPhiSum.boundaryField()[patchi], facei)
+    {
+        maxCorrectedFlux = max
+        (
+            maxCorrectedFlux,
+            mag(jCorrectedPhiSum.boundaryField()[patchi][facei])
+        );
+        maxProvisionalFlux = max
+        (
+            maxProvisionalFlux,
+            jStarPhiAbsSum.boundaryField()[patchi][facei]
+        );
+    }
+}
+
+reduce(maxCorrectedFlux, maxOp<scalar>());
+reduce(maxProvisionalFlux, maxOp<scalar>());
+
+const scalar correctedFluxRelativeError =
+    maxCorrectedFlux/max(maxProvisionalFlux, scalar(1e-30));
+
+Info<< "Corrected species diffusion flux check: max relative sum = "
+    << correctedFluxRelativeError << nl;
+
+if (correctedFluxRelativeError > 1e-10)
+{
+    FatalErrorInFunction
+        << "Corrected species diffusion fluxes do not sum to zero"
+        << exit(FatalError);
+}
+
 volScalarField Yt(0.0*Y[0]);
 
 forAll(Y, i)

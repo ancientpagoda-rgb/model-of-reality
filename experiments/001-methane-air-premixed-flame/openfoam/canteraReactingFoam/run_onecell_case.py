@@ -94,15 +94,63 @@ def boundary_patches(path: Path) -> list[tuple[str, str]]:
 
 
 def make_one_hex(block_mesh: Path) -> None:
-    text = block_mesh.read_text(encoding="utf-8")
-    pattern = r"(hex\s*\([^)]*\)\s*)\(\s*\d+\s+\d+\s+\d+\s*\)"
-    changed, count = re.subn(pattern, r"\g<1>(1 1 1)", text)
-    if count != 1:
-        raise RuntimeError(
-            f"Expected one hex block in the reference tutorial; found {count}. "
-            "Do not silently claim a one-cell test."
-        )
-    block_mesh.write_text(changed, encoding="utf-8")
+    # A purpose-built single hexahedral cell avoids hidden mesh complexity in
+    # the reference tutorial. The tutorial supplies only the v2412 chemistry
+    # and numerical dictionaries.
+    block_mesh.write_text("""FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object blockMeshDict;
+}
+convertToMeters 1;
+vertices
+(
+    (0 0 0)
+    (1 0 0)
+    (1 1 0)
+    (0 1 0)
+    (0 0 1)
+    (1 0 1)
+    (1 1 1)
+    (0 1 1)
+);
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (1 1 1) simpleGrading (1 1 1)
+);
+edges ();
+boundary
+(
+    inlet
+    {
+        type patch;
+        faces ((0 4 7 3));
+    }
+    outlet
+    {
+        type patch;
+        faces ((1 2 6 5));
+    }
+    lowerWall
+    {
+        type wall;
+        faces ((0 1 5 4));
+    }
+    upperWall
+    {
+        type wall;
+        faces ((3 7 6 2));
+    }
+    frontAndBack
+    {
+        type empty;
+        faces ((0 3 2 1) (4 5 6 7));
+    }
+);
+mergePatchPairs ();
+""", encoding="utf-8")
 
 
 def write_thermo(gas: ct.Solution, path: Path) -> None:

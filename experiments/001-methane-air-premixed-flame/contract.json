@@ -51,7 +51,7 @@
       "source_archive": "OpenFOAM-v2412.tgz",
       "source_archive_url": "https://dl.openfoam.com/source/v2412/OpenFOAM-v2412.tgz",
       "source_archive_published_md5": "9c15c28b30ae86cc47837a8110d8e601",
-      "source_archive_sha256": "pending_download",
+      "source_archive_sha256": "c353930105c39b75dac7fa7cfbfc346390caa633a868130fd8c9816ef5f732cd",
       "stock_solver": "reactingFoam"
     },
     "helics": {

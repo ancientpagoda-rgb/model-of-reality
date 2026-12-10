@@ -60,7 +60,9 @@ volScalarField canteraInternalEnergy
 
 // Set the independent state variables. Do not assign Cantera absolute
 // enthalpy to thermo.he(): this solver uses psiReactionThermo with
-// sensibleEnthalpy. thermo.correct() rebuilds sensible enthalpy from T/Y.
+// sensibleEnthalpy. First rebuild the sensible enthalpy field from the
+// Cantera T/p/Y state. hePsiThermo::correct() then updates T-dependent
+// properties from a thermodynamically consistent he field.
 thermo.T() = canteraT;
 p = canteraP;
 
@@ -82,6 +84,10 @@ forAll(Y, i)
     Y[i] = canteraYi;
 }
 
+// hePsiThermo treats he as its solved energy variable. Rebuild the sensible
+// enthalpy from the imported T/p/Y before calling correct(), otherwise the
+// old OpenFOAM he field can move T away from the Cantera state.
+thermo.he() = thermo.he(p, thermo.T());
 thermo.correct();
 rho = thermo.rho();
 

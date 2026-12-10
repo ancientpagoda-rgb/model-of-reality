@@ -64,3 +64,14 @@ def test_state_update_refreshes_sensible_enthalpy_before_thermo_correct():
     refresh = "thermo.he() = thermo.he(p, thermo.T());"
     assert refresh in source
     assert source.index(refresh) < source.index("thermo.correct();")
+
+
+
+def test_onecell_case_aligns_gas_constant_and_298k_thermo_floor():
+    source = (
+        Path(__file__).parents[2]
+        / "experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/run_onecell_case.py"
+    ).read_text()
+    assert "DimensionedConstants" in source
+    assert "8.31446261815324" in source
+    assert "min(float(sp.thermo.min_temp), 298.0)" in source

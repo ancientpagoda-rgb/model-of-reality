@@ -1,6 +1,6 @@
 # Experiment 001 — Stoichiometric methane–air premixed flame
 
-**Status:** Solver selected; standalone Cantera reference and one-cell exchange test harness added. CI execution is pending. No OpenFOAM adapter has been written.  
+**Status:** OpenCFD solver selected; Cantera reference solved; one-cell exchange tests passed. Grid/domain convergence and OpenFOAM source/runtime compatibility remain pending. No OpenFOAM adapter has been written.  
 **Purpose:** Define a narrow, reproducible test of spatial flow, detailed chemistry, transport, time coordination, and conservation before implementation.
 
 ## 1. Decision and scope
@@ -19,7 +19,7 @@ The solver selection is recorded in [ADR-001](../../../docs/decisions/ADR-001-op
 
 **Energy rule:** Cantera's adiabatic constant-volume reactor conserves internal energy. Before writing the OpenFOAM-side adapter, inspect the exact OpenCFD v2412 `reactingFoam` energy equation and thermodynamics package. Define and test the conversion from Cantera's internal-energy state to the OpenFOAM energy variable. Do not assume that the OpenFOAM variable is internal energy.
 
-The selection pins a solver source line, not a proven integration. Compilation, laminar operation with internal chemistry disabled, energy-variable compatibility, and runtime exchange remain unverified.
+The selection pins the official OpenCFD v2412 source archive and `reactingFoam`, not a proven integration. The official release archive MD5 is `9c15c28b30ae86cc47837a8110d8e601`; record SHA-256 after download. Compilation, laminar operation with internal chemistry disabled, energy-variable compatibility, and runtime exchange remain unverified.
 
 ### In scope
 
@@ -270,7 +270,8 @@ Do not assign `coupling_verified` until the specific OpenFOAM–Cantera–HELICS
 
 No adapter code should be written until steps 1–6 are specified and the OpenFOAM solver/energy formulation is confirmed.
 
-## 11. Implementation files\n\n- Solver decision: [ADR-001](../../../docs/decisions/ADR-001-openfoam-solver-experiment-001.md)\n- Standalone reference: `cantera_reference.py`\n- Exchange contract test harness: `exchange.py`\n- One-cell tests: `tests/experiment001/test_one_cell_exchange.py`\n- CI workflow: `.github/workflows/experiment-001.yml`\n\n## 12. Primary sources
+## 11. Implementation files\n\n- Solver decision: [ADR-001](../../../docs/decisions/ADR-001-openfoam-solver-experiment-001.md)\n- Standalone reference: `cantera_reference.py`\n- Exchange contract test harness: `exchange.py`\n- One-cell tests: `tests/experiment001/test_one_cell_exchange.py`\n- CI workflow: `.github/workflows/experiment-001.yml`
+- Baseline result: [2026-12-10 Cantera baseline](results/2026-12-10-cantera-baseline.md)\n\n## 12. Primary sources
 
 - Cantera 3.2.0 freely propagating methane–air flame example: https://cantera.org/stable/examples/python/onedim/flame_initial_guess.html
 - Cantera 1-D flame model reference: https://www.cantera.org/stable/reference/onedim/index.html

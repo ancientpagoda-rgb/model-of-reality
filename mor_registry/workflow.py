@@ -53,12 +53,29 @@ def list_candidates(query: str = "") -> list[dict[str, Any]]:
 
 def validate_registry() -> list[str]:
     errors: list[str] = []
-    for path in sorted(RECORDS.glob("*.json")):
-        for error in validate_document(_read(path), "model.schema.json"):
-            errors.append(f"{path.relative_to(ROOT)}: {error}")
-    for path in sorted(REPORTS.glob("*.json")):
-        for error in validate_document(_read(path), "compatibility-report.schema.json"):
-            errors.append(f"{path.relative_to(ROOT)}: {error}")
+    records = {path.stem: _read(path) for path in sorted(RECORDS.glob("*.json"))}
+    reports = {path.stem: _read(path) for path in sorted(REPORTS.glob("*.json"))}
+
+    for model_id, record in records.items():
+        for error in validate_document(record, "model.schema.json"):
+            errors.append(f"registry/records/{model_id}.json: {error}")
+        report_id = record.get("assessment", {}).get("report_id")
+        if report_id:
+            report = reports.get(report_id)
+            if report is None:
+                errors.append(f"registry/records/{model_id}.json: linked report '{report_id}' does not exist")
+            elif report.get("model_id") != model_id:
+                errors.append(f"registry/records/{model_id}.json: linked report belongs to '{report.get('model_id')}'")
+            elif report.get("resulting_status") != record.get("compatibility"):
+                errors.append(f"registry/records/{model_id}.json: compatibility does not match linked report")
+
+    for report_id, report in reports.items():
+        for error in validate_document(report, "compatibility-report.schema.json"):
+            errors.append(f"registry/reports/{report_id}.json: {error}")
+        if report.get("resulting_status") != derive_status(report):
+            errors.append(f"registry/reports/{report_id}.json: resulting_status is not supported by recorded checks")
+        if report.get("model_id") not in records:
+            errors.append(f"registry/reports/{report_id}.json: model record '{report.get('model_id')}' does not exist")
     return errors
 
 

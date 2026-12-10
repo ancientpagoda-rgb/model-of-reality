@@ -23,7 +23,8 @@ The date in the report ID is generated on the day the report is created. Use the
 3. Review the source, release, license, build requirements, and documentation before running candidate code.
 4. Record each check with a unique ID, a category, a result, a short summary, and evidence.
 5. Run `mor-registry assess REPORT_ID`. The workflow derives the compatibility state and updates the linked model record.
-6. Commit the report and record together. Keep logs, test fixtures, dependency locks, and benchmark data with the report where practical.
+6. Run `mor-registry validate`. It checks record/report schemas, recomputes every report status from its checks, and verifies that each linked model record has the same status.
+7. Commit the report and record together. Keep logs, test fixtures, dependency locks, and benchmark data with the report where practical.
 
 ## Status gates
 

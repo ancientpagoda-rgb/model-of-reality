@@ -47,6 +47,17 @@ def test_no_checks_means_not_assessed():
     assert derive_status({"checks": []}) == "not_assessed"
 
 
+def test_failed_benchmark_prevents_scientific_validation():
+    required = ["metadata", "license", "installation", "interface", "schema", "units",
+                "time", "exchange", "coupling", "reproducibility", "invariant"]
+    checks = [{"category": category, "status": "passed"} for category in required]
+    checks.extend([
+        {"category": "benchmark", "status": "passed"},
+        {"category": "benchmark", "status": "failed"},
+    ])
+    assert derive_status({"checks": checks}) == "coupling_verified"
+
+
 def test_candidate_search():
     assert any(item["id"] == "cantera" for item in list_candidates("chemical"))
 

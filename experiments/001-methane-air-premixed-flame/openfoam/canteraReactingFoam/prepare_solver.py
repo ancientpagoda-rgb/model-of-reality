@@ -125,23 +125,8 @@ def main() -> None:
         )
     create_fields.write_text(fields_source, encoding="utf-8")
 
-    # The stock local-time-step include also references Qdot and reaction
-    # rates. Keep its flow-Courant limit, but remove chemistry-only limits.
-    set_r_delta_t = destination / "setRDeltaT.H"
-    rdelta_source = set_r_delta_t.read_text(encoding="utf-8")
-    rdelta_source, rdelta_count = re.subn(
-        r'// Maximum change in cell temperature per iteration.*?'
-        r'// Update tho boundary values of the reciprocal time-step',
-        "// Update tho boundary values of the reciprocal time-step",
-        rdelta_source,
-        count=1,
-        flags=re.DOTALL,
-    )
-    if rdelta_count != 1:
-        raise SystemExit(
-            "Unexpected v2412 setRDeltaT.H structure; refusing to retain stock chemistry time-scale references"
-        )
-    set_r_delta_t.write_text(rdelta_source, encoding="utf-8")
+    # Replace the stock chemistry-dependent local-time-step include.
+    shutil.copy2(HERE / "setRDeltaT.H", destination / "setRDeltaT.H")
 
     make_files = destination / "Make/files"
     lines = make_files.read_text(encoding="utf-8").splitlines()

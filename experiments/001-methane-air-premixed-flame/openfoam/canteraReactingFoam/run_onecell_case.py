@@ -199,6 +199,43 @@ def write_reaction_species(reactions_file: Path, species: list[str]) -> None:
     reactions_file.write_text(changed, encoding="utf-8")
 
 
+
+def set_pimple_controls(path: Path) -> None:
+    text = path.read_text(encoding="utf-8")
+    match = re.search(r"(?m)^\\s*PIMPLE\\s*\\{", text)
+    if not match:
+        raise RuntimeError("Reference fvSolution has no PIMPLE dictionary")
+    open_brace = text.find("{", match.start())
+    depth = 0
+    close_brace = -1
+    for index in range(open_brace, len(text)):
+        if text[index] == "{":
+            depth += 1
+        elif text[index] == "}":
+            depth -= 1
+            if depth == 0:
+                close_brace = index
+                break
+    if close_brace < 0:
+        raise RuntimeError("Unclosed PIMPLE dictionary in fvSolution")
+    block = text[open_brace + 1:close_brace]
+    settings = {
+        "maxCo": "0.5",
+        "maxDeltaT": "1e-6",
+        "rDeltaTSmoothingCoeff": "1",
+        "rDeltaTDampingCoeff": "1",
+        "pRefCell": "0",
+        "pRefValue": "100000",
+    }
+    for key, value in settings.items():
+        pattern = rf"(?m)^([ \\t]*{key}\\s+).+?;"
+        block, count = re.subn(pattern, rf"\\g<1>{value};", block, count=1)
+        if count == 0:
+            block = "\\n" + f"    {key} {value};" + block
+    text = text[:open_brace + 1] + block + text[close_brace:]
+    path.write_text(text, encoding="utf-8")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tutorial-root", type=Path, required=True)
@@ -278,6 +315,7 @@ def main() -> None:
     control_text = replace_entry(control_text, "timeFormat", "general")
     control_text = replace_entry(control_text, "timePrecision", "6")
     control.write_text(control_text, encoding="utf-8")
+    set_pimple_controls(case / "system/fvSolution")
 
     run(["blockMesh", "-case", str(case)], case, case / "log.blockMesh")
     mesh_check = run(["checkMesh", "-case", str(case)], case, case / "log.checkMesh")

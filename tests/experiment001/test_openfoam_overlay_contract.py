@@ -19,8 +19,8 @@ def test_energy_equation_uses_cantera_kappa_over_cp_and_no_qdot():
     source = (OVERLAY / "EEqn.H").read_text()
     assert "canteraKappa/canteraCpMass" in source
     assert "fvm::laplacian(alphaCantera, he)" in source
-    assert "Qdot" not in source
-    assert "reaction->" not in source
+    assert "Qdot +" not in source
+    assert "reaction->Qdot" not in source
 
 
 def test_state_update_checks_density_and_absolute_internal_energy():

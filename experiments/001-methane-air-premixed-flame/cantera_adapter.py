@@ -63,6 +63,8 @@ def run_request(request: dict) -> dict:
         "temperature": [],
         "pressure": [],
         "density": [],
+        "absolute_enthalpy": [],
+        "cp_mass": [],
         "mass_fractions": [],
         "viscosity": [],
         "thermal_conductivity": [],
@@ -109,6 +111,8 @@ def run_request(request: dict) -> dict:
         response["temperature"].append(float(phase.T))
         response["pressure"].append(float(phase.P))
         response["density"].append(float(phase.density))
+        response["absolute_enthalpy"].append(float(phase.enthalpy_mass))
+        response["cp_mass"].append(float(transport_gas.cp_mass))
         response["mass_fractions"].append(y)
         response["viscosity"].append(float(transport_gas.viscosity))
         response["thermal_conductivity"].append(float(transport_gas.thermal_conductivity))

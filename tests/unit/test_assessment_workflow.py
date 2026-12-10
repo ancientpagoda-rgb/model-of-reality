@@ -47,6 +47,25 @@ def test_no_checks_means_not_assessed():
     assert derive_status({"checks": []}) == "not_assessed"
 
 
+def test_not_applicable_requires_reason_and_evidence():
+    checks = [
+        {"category": "metadata", "status": "passed"},
+        {"category": "license", "status": "passed"},
+        {"category": "installation", "status": "passed"},
+        {"category": "interface", "status": "passed"},
+        {"category": "schema", "status": "passed"},
+        {"category": "units", "status": "passed"},
+        {"category": "coordinates", "status": "not_applicable", "summary": "Scalar-only exchange has no spatial coordinates.", "evidence": ["Interface specification"]},
+        {"category": "time", "status": "passed"},
+        {"category": "serialization", "status": "passed"},
+        {"category": "transport", "status": "passed"},
+        {"category": "exchange", "status": "passed"},
+    ]
+    assert derive_status({"checks": checks}) == "data_exchange_verified"
+    checks[6]["evidence"] = []
+    assert derive_status({"checks": checks}) == "interface_verified"
+
+
 def test_failed_benchmark_prevents_scientific_validation():
     required = ["metadata", "license", "installation", "interface", "schema", "units",
                 "time", "exchange", "coupling", "reproducibility", "invariant"]

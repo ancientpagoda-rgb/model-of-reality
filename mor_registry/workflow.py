@@ -70,9 +70,10 @@ def validate_registry() -> list[str]:
                 errors.append(f"registry/records/{model_id}.json: compatibility does not match linked report")
 
     for report_id, report in reports.items():
-        for error in validate_document(report, "compatibility-report.schema.json"):
+        report_errors = validate_document(report, "compatibility-report.schema.json")
+        for error in report_errors:
             errors.append(f"registry/reports/{report_id}.json: {error}")
-        if report.get("resulting_status") != derive_status(report):
+        if not report_errors and report.get("resulting_status") != derive_status(report):
             errors.append(f"registry/reports/{report_id}.json: resulting_status is not supported by recorded checks")
         if report.get("model_id") not in records:
             errors.append(f"registry/reports/{report_id}.json: model record '{report.get('model_id')}' does not exist")

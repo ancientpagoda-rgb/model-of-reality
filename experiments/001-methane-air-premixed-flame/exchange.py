@@ -209,7 +209,7 @@ def _element_inventory(phase: ct.ThermoPhase) -> dict[str, float]:
 def validate_response(request: dict, response: dict) -> None:
     required = {
         "contract_version", "run_id", "mesh_id", "step_id", "time_end",
-        "cell_ids", "temperature", "pressure", "density", "mass_fractions",
+        "cell_ids", "temperature", "pressure", "density", "absolute_enthalpy", "cp_mass", "mass_fractions",
         "viscosity", "thermal_conductivity",
         "mass_diffusion_coefficients_mass", "integrator_status", "mechanism_id",
     }

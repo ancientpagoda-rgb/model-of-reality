@@ -63,8 +63,12 @@ boundaryField
 def foam_vector(name: str, dimensions: str, value: str, patches: list[tuple[str, str]], location: str = "0") -> str:
     boundary = []
     for patch, patch_type in patches:
-        kind = "empty" if patch_type == "empty" else "zeroGradient"
-        boundary.append(f"    {patch}\n    {{\n        type {kind};\n    }}")
+        if patch_type == "empty":
+            boundary.append(f"    {patch}\n    {{\n        type empty;\n    }}")
+        else:
+            boundary.append(
+                f"    {patch}\n    {{\n        type fixedValue;\n        value uniform {value};\n    }}"
+            )
     return f"""FoamFile
 {{
     version 2.0;

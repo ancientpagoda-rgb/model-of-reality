@@ -40,4 +40,8 @@ def test_builder_pins_and_verifies_the_openfoam_archive():
     assert "volScalarField\\s+Qdot" in source
     assert "reaction_count != 1 or qdot_count != 1" in source
     assert "setRDeltaT.H" in source
-    assert "rdelta_count != 1" in source
+    assert 'shutil.copy2(HERE / "setRDeltaT.H"' in source
+    time_step = (OVERLAY / "setRDeltaT.H").read_text()
+    assert "Qdot" not in time_step
+    assert "reaction->" not in time_step
+    assert "fvc::surfaceSum(mag(phi))()()" in time_step

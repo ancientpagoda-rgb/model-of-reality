@@ -1,7 +1,7 @@
 {
   "contract_version": "1.0.0",
   "experiment_id": "001-methane-air-premixed-flame",
-  "status": "specification_only",
+  "status": "solver_selected_validation_pending",
   "physical_case": {
     "geometry": "one-dimensional planar channel",
     "domain_length_m": 0.03,
@@ -40,11 +40,14 @@
       "mechanism_qualification": "GRI-Mech 3.0 is used for integration testing; Cantera reactor tutorial warns it is not recommended for research use."
     },
     "openfoam": {
-      "edition": "Foundation",
-      "version": "14",
-      "role": "finite-volume flow and transport",
-      "solver": "not selected; XiFluid is not suitable for detailed finite-rate laminar GRI-Mech coupling; evaluate a custom Foundation v14 solver/module versus another pinned edition/release",
-      "version_selection_status": "blocked_pending_solver_fit_review"
+      "edition": "OpenCFD",
+      "version": "v2412",
+      "role": "finite-volume compressible flow and transport",
+      "solver": "reactingFoam",
+      "solver_selection_status": "selected_unverified",
+      "internal_chemistry": "disabled_or_bypassed; Cantera owns chemistry for each operator-split interval",
+      "decision_record": "docs/decisions/ADR-001-openfoam-solver-experiment-001.md",
+      "compatibility_note": "Source-level energy equation review, laminar configuration, chemistry bypass, compilation, and runtime tests remain pending."
     },
     "helics": {
       "version": "3.7.1",
@@ -62,7 +65,8 @@
     "payload": "versioned JSON envelope over HELICS message endpoint",
     "species_basis": "mass fractions",
     "numeric_format": "IEEE-754 binary64",
-    "unit_system": "SI"
+    "unit_system": "SI",
+    "energy_conversion": "Must be defined from the exact OpenCFD v2412 reactingFoam energy equation; do not assume internal energy or add a second reaction heat source."
   },
   "fields": {
     "openfoam_to_cantera": [
@@ -219,5 +223,14 @@
       "note": "Mitu et al. report experimental results from different vessels and two analysis methods; this range is not a formal confidence interval. GRI-Mech 3.0 computed value reported in the paper is 37.8 cm/s."
     }
   },
-  "implementation_gate": "Do not write an adapter until the OpenFOAM solver choice is resolved, the exact Cantera 3.2 APIs are pinned, and the envelope plus one-cell chemistry tests are specified."
+  "implementation_gate": "Do not write an adapter until the OpenFOAM solver choice is resolved, the exact Cantera 3.2 APIs are pinned, and the envelope plus one-cell chemistry tests are specified.",
+  "implementation": {
+    "cantera_reference_script": "experiments/001-methane-air-premixed-flame/cantera_reference.py",
+    "exchange_test_module": "experiments/001-methane-air-premixed-flame/exchange.py",
+    "one_cell_tests": "tests/experiment001/test_one_cell_exchange.py",
+    "requirements": "requirements-experiment001.txt",
+    "workflow": ".github/workflows/experiment-001.yml",
+    "adapter_status": "not_started",
+    "gating_rule": "Do not write the OpenFOAM adapter until the Cantera reference and one-cell exchange/conservation tests pass, and the OpenCFD v2412 energy formulation and extension point are verified."
+  }
 }

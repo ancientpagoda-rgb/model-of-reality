@@ -99,6 +99,9 @@ forAll(Y, i)
        *mesh.magSf()
     );
 
+    // Use the complete provisional-flux sum computed above. Do not use
+    // jCorrectedPhiSum recursively: each species correction depends on the
+    // same total sum of all provisional species fluxes.
     jCorrectedPhiSum +=
         tjStarPhi()
       - fvc::interpolate(Y[i])*jStarPhiSum;

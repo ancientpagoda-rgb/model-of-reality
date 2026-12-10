@@ -172,6 +172,10 @@ def write_thermo(gas: ct.Solution, path: Path) -> None:
     for i, name in enumerate(gas.species_names):
         sp = gas.species(i)
         coeffs = [float(x) for x in sp.thermo.coeffs]
+        # Cantera evaluates the NASA7 polynomial at 298 K even when the
+        # species metadata starts at 300 K. OpenFOAM clamps below Tlow, so
+        # lower the dictionary bound to 298 K without changing coefficients.
+        tlow = min(float(sp.thermo.min_temp), 298.0)
         if len(coeffs) != 15:
             raise RuntimeError(f"{name}: expected NASA7 coefficients")
         lines.extend([
@@ -188,7 +192,7 @@ def write_thermo(gas: ct.Solution, path: Path) -> None:
             ],
             "    }",
             "    thermodynamics", "    {",
-            f"        Tlow {float(sp.thermo.min_temp):.17g};",
+            f"        Tlow {tlow:.17g};",
             f"        Thigh {float(sp.thermo.max_temp):.17g};",
             f"        Tcommon {coeffs[0]:.17g};",
             "        highCpCoeffs (" + " ".join(f"{x:.17g}" for x in coeffs[1:8]) + ");",
@@ -460,6 +464,11 @@ def main() -> None:
         "density_kg_m3": float(phase.density),
         "absolute_internal_energy_J_kg": float(phase.int_energy_mass),
         "species_count": int(gas.n_species),
+        "thermo_temperature_floor_K": 298.0,
+        "max_nasa7_lower_bound_extension_K": max(
+            max(0.0, float(gas.species(i).thermo.min_temp) - 298.0)
+            for i in range(gas.n_species)
+        ),
         "mass_fraction_sum": mass_fraction_sum,
         "max_relative_density_error": rho_error,
         "max_relative_absolute_internal_energy_error": u_error,

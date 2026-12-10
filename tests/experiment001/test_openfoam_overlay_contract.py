@@ -37,5 +37,5 @@ def test_builder_pins_and_verifies_the_openfoam_archive():
     assert "hashlib.sha256" in source
     assert "reactingFoam.C" in source
     assert "Creating reaction model" in source
-    assert "volScalarField\\\\s+Qdot" in source
+    assert "volScalarField\\s+Qdot" in source
     assert "reaction_count != 1 or qdot_count != 1" in source

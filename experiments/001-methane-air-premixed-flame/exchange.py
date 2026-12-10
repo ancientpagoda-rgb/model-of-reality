@@ -172,6 +172,8 @@ def run_one_cell(request: dict) -> dict:
         "temperature": [float(phase.T)],
         "pressure": [float(phase.P)],
         "density": [float(phase.density)],
+        "absolute_enthalpy": [float(phase.enthalpy_mass)],
+        "cp_mass": [float(transport_gas.cp_mass)],
         "mass_fractions": [y],
         "viscosity": [float(transport_gas.viscosity)],
         "thermal_conductivity": [float(transport_gas.thermal_conductivity)],
@@ -221,7 +223,7 @@ def validate_response(request: dict, response: dict) -> None:
     if not _finite_number(response["time_end"]) or abs(response["time_end"] - expected_end) > 1e-12:
         raise ValueError("response time_end does not match request interval")
     for field in (
-        "temperature", "pressure", "density", "mass_fractions", "viscosity",
+        "temperature", "pressure", "density", "absolute_enthalpy", "cp_mass", "mass_fractions", "viscosity",
         "thermal_conductivity", "mass_diffusion_coefficients_mass", "integrator_status",
     ):
         if len(response[field]) != len(request["cell_ids"]):

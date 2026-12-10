@@ -38,3 +38,10 @@ This result is close to the GRI-Mech 3.0 value reported by Mitu et al. (37.8 cm/
 - Do not treat the current 197-point result as a final reference until these checks pass.
 - OpenCFD v2412 reactingFoam source/build, laminar configuration, chemistry bypass, energy-variable mapping, and HELICS exchange remain untested.
 - The OpenFOAM adapter remains **not started**.
+
+
+## Cantera-side adapter test
+
+A later CI run ([48612922113](https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612922113)) passed **5 experiment tests**. This includes a two-cell batch test that advances independent constant-volume reactors in one Cantera reactor network and checks cell identity, response lengths, mass, and internal energy.
+
+The JSON worker accepts one complete request object on standard input and writes one response object on standard output. It is a Cantera-side worker only. It is not yet connected to HELICS or OpenFOAM.

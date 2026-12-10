@@ -1,6 +1,6 @@
 # ADR-003 — Thermodynamic mapping for the v2412 reactingFoam coupling
 
-**Status:** Accepted for Experiment 001; v2412 compilation passed; runtime verification pending.  
+**Status:** Accepted for Experiment 001; v2412 compilation passed in CI; runtime verification pending.  
 **Date:** 2026-12-10  
 **Supersedes:** ADR-002's selection of `absoluteEnthalpy`. ADR-001's solver selection remains unchanged.
 
@@ -47,7 +47,7 @@ This initial patch does not yet replace the momentum equation's viscosity closur
 
 ## Required gates
 
-1. Compile the overlay against the exact OpenCFD v2412 source archive.
+1. [x] Compile the overlay against the exact OpenCFD v2412 source archive in CI (run 48620439286; runtime is not covered by this result).
 2. Verify that the selected thermophysical dictionary instantiates `psiReactionThermo` with `sensibleEnthalpy` and JANAF.
 3. Verify species absolute enthalpy and mixture Cp parity against Cantera over representative T/Y states.
 4. Verify the state updater's density and absolute internal-energy checks.

@@ -35,7 +35,7 @@ The experiment needs a compressible, multi-species finite-volume flow framework.
 2. **Custom Foundation v14 solver:** technically possible, but it requires more new solver work before the first integration test.
 3. **OpenCFD v2412 `reactingFoam`: selected.** It supplies a closer compressible, reacting, species-field solver structure. Its exact chemistry bypass and energy coupling points still require source-level review and a clean build test.
 
-## Verification still required
+## Source-level coupling findings\n\nThe OpenCFD v2412 API reference for `reactingFoam` confirms that its energy equation advances `thermo.he()` and includes the `Qdot` source. Its equation uses a pressure-work form selected by whether `he.name()` is `e` or not. The species equation calls `reaction->correct()`, obtains `reaction->Qdot()`, and adds `reaction->R(Yi)` to each active species equation.\n\nThis confirms two implementation requirements:\n\n1. The Cantera-owned chemistry path must bypass the OpenFOAM reaction-rate and heat-release contributions for the same interval. A normal `reactingFoam` chemistry update must not run in parallel with the Cantera reactor update.\n2. The thermophysical configuration must select an energy variable that can be mapped consistently from Cantera's constant-volume internal-energy result. The exact species thermodynamic reference states must also match or have an explicit conversion. The current reference case does not yet prove this mapping.\n\nThe OpenCFD v2412 energy equation permits an `e` branch, but that fact alone does not prove that the selected thermophysical package uses the correct energy reference for GRI-Mech. Keep the energy-variable and species-thermo mapping as a hard gate before adapter code.\n\n## Verification still required
 
 This decision selects the source line and solver name. It does **not** claim that the external Cantera coupling already works.
 
@@ -44,13 +44,13 @@ Before writing the adapter:
 2. Inspect `reactingFoam` species and energy equations in that revision.
 3. Confirm a laminar case runs with built-in chemistry disabled.
 4. Confirm the selected thermodynamics package and energy variable.
-5. Prove a Cantera chemistry state can be applied without double-counting reaction energy or violating mass/element balances.
+5. Select and verify the OpenFOAM energy variable and species thermo reference against Cantera. Prove that a Cantera chemistry state can be applied without double-counting reaction energy or violating mass/element balances.
 
 If these checks fail, create a new ADR before changing the solver choice.
 
 ## Sources
 
-- OpenCFD OpenFOAM v2412 combustion solver reference: https://api.openfoam.com/2412/group__grpCombustionSolvers.html
+- OpenCFD OpenFOAM v2412 combustion solver reference: https://api.openfoam.com/2412/group__grpCombustionSolvers.html\n- OpenCFD v2412 reactingFoam energy equation: https://api.openfoam.com/2412/combustion_2reactingFoam_2EEqn_8H.html\n- OpenCFD v2412 reactingFoam species equation source: https://api.openfoam.com/2412/combustion_2reactingFoam_2YEqn_8H_source.html
 - OpenCFD OpenFOAM v2212 reactingFoam solver overview (supporting solver role and fields): https://doc.openfoam.com/2212/tools/processing/solvers/rtm/combustion/reactingFoam/
 - OpenFOAM Foundation v14 release notes: https://openfoam.org/version/14/
 - OpenFOAM Foundation v14 XiFluid source guide: https://cpp.openfoam.org/v14/classFoam_1_1solvers_1_1XiFluid.html

@@ -19,7 +19,7 @@ The solver selection is recorded in [ADR-001](../../../docs/decisions/ADR-001-op
 
 **Energy and transport rule:** OpenCFD v2412 `reactingFoam` uses `psiReactionThermo`; its `absoluteEnthalpy` mapping is not registered in that family. Use its supported `sensibleEnthalpy` formulation. Cantera supplies T, p, Y and absolute internal energy. OpenFOAM recalculates sensible enthalpy from T/Y, then checks density and absolute internal-energy parity using species absolute enthalpies. Use Cantera conductivity/Cp for energy diffusion and corrected mass-based mixture-averaged species fluxes. ADR-003 records the source-verified mapping.
 
-The selection pins the official OpenCFD v2412 source archive and `reactingFoam`, not a proven integration. The official release archive MD5 is `9c15c28b30ae86cc47837a8110d8e601`; record SHA-256 after download. Compilation, laminar operation with internal chemistry disabled, absolute-enthalpy/Cp parity, species-diffusion replacement, and runtime exchange remain unverified.
+The selection pins the official OpenCFD v2412 source archive and `reactingFoam`. Its release MD5 is `9c15c28b30ae86cc47837a8110d8e601`; the measured SHA-256 is `c353930105c39b75dac7fa7cfbfc346390caa633a868130fd8c9816ef5f732cd`. The custom `canteraReactingFoam` overlay now compiles in CI. Runtime state parity, one-cell diffusion, and exchange remain unverified.
 
 ### In scope
 

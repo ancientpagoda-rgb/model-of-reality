@@ -44,7 +44,7 @@ def main() -> int:
             print(create_report(args.model_id, args.version, args.os_name, args.architecture, args.runtime))
         elif args.command == "add-check":
             report = add_check(args.report_id, args.check_id, args.category, args.status, args.summary, args.evidence)
-            print(f"Recorded {args.check_id}; current derived status: {report['resulting_status']} (run assess to update it).")
+            print(f"Recorded {args.check_id}; current derived status: {report['resulting_status']} (run assess to update the linked model record).")
         elif args.command == "assess":
             report, record_path = assess(args.report_id)
             print(f"{report['resulting_status']}: {record_path}")

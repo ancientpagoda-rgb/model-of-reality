@@ -32,11 +32,11 @@ The workflow uses cumulative gates. A later status requires every category in it
 - `metadata_only`: metadata.
 - `installable`: metadata, license, installation.
 - `interface_verified`: installable gates plus interface.
-- `data_exchange_verified`: interface gates plus schema, units, time, and exchange.
+- `data_exchange_verified`: interface gates plus schema, units, coordinates, time, serialization, transport, and exchange.
 - `coupling_verified`: data-exchange gates plus coupling.
 - `scientifically_validated`: coupling gates plus reproducibility, invariant, and benchmark.
 
-A skipped or not-applicable check does not satisfy a gate. A benchmark failure does not automatically mean the software cannot run; it prevents the scientific-validation gate from being earned. Review the benchmark result and state its scope in report limitations.
+A skipped check does not satisfy a gate. A `not_applicable` check can satisfy a gate only when its summary explains why the check does not apply and it includes evidence. A failed or blocked result in the same category overrides passed or not-applicable results. A benchmark failure does not automatically mean the software cannot run; it prevents the scientific-validation gate from being earned. Review the benchmark result and state its scope in report limitations.
 
 ## Important limits
 

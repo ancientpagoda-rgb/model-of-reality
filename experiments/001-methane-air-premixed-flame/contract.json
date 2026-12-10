@@ -35,13 +35,16 @@
   "software": {
     "cantera": {
       "version": "3.2.0",
-      "role": "chemistry thermodynamics transport and independent 1-D flame reference"
+      "role": "chemistry thermodynamics transport and independent 1-D flame reference",
+      "chemistry_reactor": "IdealGasReactor (constant volume), energy=on, clone=true",
+      "mechanism_qualification": "GRI-Mech 3.0 is used for integration testing; Cantera reactor tutorial warns it is not recommended for research use."
     },
     "openfoam": {
       "edition": "Foundation",
       "version": "14",
       "role": "finite-volume flow and transport",
-      "solver": "not yet confirmed from exact release source"
+      "solver": "not selected; XiFluid is not suitable for detailed finite-rate laminar GRI-Mech coupling; evaluate a custom Foundation v14 solver/module versus another pinned edition/release",
+      "version_selection_status": "blocked_pending_solver_fit_review"
     },
     "helics": {
       "version": "3.7.1",
@@ -142,7 +145,7 @@
         "W/(m K)"
       ],
       [
-        "mass_diffusion_coefficients",
+        "mass_diffusion_coefficients_mass",
         "m2/s"
       ],
       [
@@ -213,8 +216,8 @@
       ],
       "gri30_calculated_velocity_cm_s": 37.8,
       "url": "https://www.mdpi.com/1996-1073/15/14/5058",
-      "note": "Reported values from different vessels and data-reduction methods; not a formal confidence interval."
+      "note": "Mitu et al. report experimental results from different vessels and two analysis methods; this range is not a formal confidence interval. GRI-Mech 3.0 computed value reported in the paper is 37.8 cm/s."
     }
   },
-  "implementation_gate": "Do not write an adapter until exact OpenFOAM Foundation v14 solver/energy formulation and Cantera mass-based diffusion API are confirmed, and the envelope plus one-cell chemistry tests are specified."
+  "implementation_gate": "Do not write an adapter until the OpenFOAM solver choice is resolved, the exact Cantera 3.2 APIs are pinned, and the envelope plus one-cell chemistry tests are specified."
 }

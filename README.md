@@ -27,7 +27,7 @@ The first implementation stage focuses on:
 - A compatibility test suite for metadata, interfaces, units, scales, exchange, and validation.
 - Reproducible reports that distinguish installation success from scientific validation.
 
-See [the architecture decision record](docs/decisions/0001-registry-and-compatibility-first.md) and [the registry documentation](registry/README.md).
+See [the architecture decision record](docs/decisions/0001-registry-and-compatibility-first.md), [the registry documentation](registry/README.md), and [the assessment workflow](docs/registry-workflow.md).
 
 ## Compatibility is evidence-based
 
@@ -37,21 +37,33 @@ A model is not considered scientifically compatible merely because it installs o
 
 Each status must include its evidence, limitations, and assessment date.
 
-## Development
+## Assessment workflow
 
-Python 3.11 or newer is required.
+Install the command-line tool and run the tests:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[dev]"
 pytest
+mor-registry list
+mor-registry validate
 ```
+
+Create a report for an exact model version and environment, add evidence-backed checks, then derive the status:
+
+```bash
+mor-registry new-report cantera --version 3.2.0 --os Linux --architecture x86_64 --runtime "Python 3.11"
+mor-registry add-check REPORT_ID --id metadata --category metadata --status passed --summary "Reviewed official source and documentation." --evidence "https://..."
+mor-registry assess REPORT_ID
+```
+
+See [the complete workflow guide](docs/registry-workflow.md). The command reports the actual report ID. A status is never granted by a manual label alone.
 
 ## Specification
 
-The original Product Requirements Document (PRD) v1.0 remains the project specification. It will be committed as `docs/PRD-v1.0.md` without edits when its complete original text is available for exact preservation. Proposed architectural changes must first be documented with evidence in an Architecture Decision Record (ADR).
+[PRD v1.0 — Reconstructed Edition](docs/PRD-v1.0.md) is the working project specification. It is clearly labelled as reconstructed, not a verbatim recovery of the earlier draft. Changes require evidence, a documented ADR, and user approval.
 
 ## Project status
 
-Early foundation stage. Registry schemas and compatibility checks are being established before scientific model integrations begin.
+The registry schemas, assessment CLI, conservative status derivation, and first three researched model records are in place. Runtime compatibility and scientific validation remain untested.

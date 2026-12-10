@@ -180,6 +180,13 @@ def write_thermo(gas: ct.Solution, path: Path) -> None:
             "        nMoles 1;",
             f"        molWeight {float(gas.molecular_weights[i]):.17g};",
             "    }",
+            "    elements", "    {",
+            *[
+                f"        {element} {float(count):.17g};"
+                for element, count in sp.composition.items()
+                if float(count) != 0.0
+            ],
+            "    }",
             "    thermodynamics", "    {",
             f"        Tlow {float(sp.thermo.min_temp):.17g};",
             f"        Thigh {float(sp.thermo.max_temp):.17g};",

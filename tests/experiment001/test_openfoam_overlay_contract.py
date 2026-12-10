@@ -68,10 +68,15 @@ def test_state_update_refreshes_sensible_enthalpy_before_thermo_correct():
 
 
 def test_onecell_case_aligns_gas_constant_and_298k_thermo_floor():
+    root = Path(__file__).parents[2]
     source = (
-        Path(__file__).parents[2]
+        root
         / "experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/run_onecell_case.py"
     ).read_text()
-    assert "DimensionedConstants" in source
-    assert "8.31446261815324" in source
+    patch = (
+        root
+        / "experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/patch_thermodynamic_constant.sh"
+    ).read_text()
     assert "min(float(sp.thermo.min_temp), 298.0)" in source
+    assert "const scalar RR = 8314.46261815324;" in patch
+    assert "wmake libso" in patch

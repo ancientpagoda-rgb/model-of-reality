@@ -1,0 +1,19 @@
+{
+  "id":"openfoam","name":"OpenFOAM Foundation Edition","domain":["computational-fluid-dynamics","heat-transfer","reacting-flows","solid-mechanics","electromagnetics"],
+  "purpose":"Open-source computational toolbox for continuum mechanics, including fluid-flow solvers and related physical processes.",
+  "source":{"repository_url":"https://github.com/OpenFOAM/OpenFOAM-14","documentation_url":"https://openfoam.org/documentation/","website_url":"https://openfoam.org/"},
+  "license":{"spdx_id":"GPL-3.0-or-later","license_url":"https://github.com/OpenFOAM/OpenFOAM-14/blob/master/COPYING","notes":"The repository COPYING file states GNU GPL version 3, or at the user's option, any later version. This is the OpenFOAM Foundation codebase, not the separately distributed OpenCFD edition. Review third-party and optional module licenses separately.","verified":true},
+  "implementation":{"languages":["C++"],"runtimes":[],"platforms":["Linux"],"hardware":["CPU; parallel execution options depend on build and solver"],"dependencies":["Compiler toolchain","Third-party libraries documented for the selected release"]},
+  "interfaces":[
+    {"kind":"Command-line solver and utility interface","version":"14","description":"Case-based workflow using mesh, dictionaries, solver applications, and utilities.","documentation_url":"https://openfoam.org/download/source/downloading-source-code/"},
+    {"kind":"C++ libraries","version":"14","description":"Core libraries and solver/application source are available in the source tree.","documentation_url":"https://cpp.openfoam.org/v14/"}
+  ],
+  "variables":[],
+  "scales":{"spatial":"Mesh-based continuum calculations; geometry and mesh resolution are case-specific.","temporal":"Steady-state and transient solver modes are available; time semantics are solver- and case-specific."},
+  "benchmarks":[],
+  "limitations":["This record covers the OpenFOAM Foundation Edition version 14 repository. Do not merge facts about the separately maintained OpenCFD edition into this record.","No specific solver, turbulence model, mesh, or physical regime has been selected for validation.","No adapter or data-exchange contract with Cantera or HELICS has been tested."],
+  "assumptions":["The initial record targets OpenFOAM Foundation version 14."],
+  "maintenance":{"status":"active","last_release":"2026-07-14","last_commit_date":null,"evidence_url":"https://openfoam.org/download/"},
+  "lifecycle":"under_review","compatibility":"not_assessed",
+  "assessment":{"date":"2026-12-10","assessor":"Model of Reality project research","environment":"Desk research only; no candidate code executed.","evidence":["https://github.com/OpenFOAM/OpenFOAM-14","https://github.com/OpenFOAM/OpenFOAM-14/blob/master/COPYING","https://openfoam.org/licence/","https://openfoam.org/download/","https://openfoam.org/documentation/"],"limitations":["Official repository identity, version 14, GPL license terms, and broad solver scope were reviewed.","No installation, interface execution, data exchange, coupling, reproducibility, invariant, or benchmark tests were run.","The documented source build path is Linux-focused; Windows and macOS use supported virtualization or compatibility routes."]}
+}

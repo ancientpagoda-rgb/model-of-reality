@@ -7,7 +7,7 @@ CONTRACT = ROOT / "experiments/001-methane-air-premixed-flame/contract.json"
 
 def test_first_reacting_flow_contract_is_valid_json_and_scoped():
     contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    assert contract["status"] == "solver_selected_validation_pending"
+    assert contract["status"] == "cantera_reference_solved_one_cell_pass_openfoam_pending"
     assert contract["experiment_id"] == "001-methane-air-premixed-flame"
     assert contract["physical_case"]["equivalence_ratio"] == 1.0
     assert contract["physical_case"]["initial_pressure_Pa"] == 100000.0

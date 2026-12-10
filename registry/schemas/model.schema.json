@@ -351,6 +351,13 @@
           ]
         }
       }
+    },
+    "version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Exact software release or version represented by this record."
     }
   }
 }

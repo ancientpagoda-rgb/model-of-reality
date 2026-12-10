@@ -1,6 +1,6 @@
 # Experiment 001 — Stoichiometric methane–air premixed flame
 
-**Status:** OpenCFD solver selected; Cantera reference solved; one-cell and batch Cantera adapter tests passed. Grid/domain convergence, OpenFOAM compilation/runtime, state parity, HELICS integration, and full spatial validation remain pending.  
+**Status:** Cantera reference and Python exchange tests pass; the custom OpenCFD v2412 `canteraReactingFoam` solver compiles. OpenFOAM runtime state parity, one-cell diffusion, HELICS integration, and spatial validation remain pending.  
 **Purpose:** Define a narrow, reproducible test of spatial flow, detailed chemistry, transport, time coordination, and conservation before implementation.
 
 ## 1. Decision and scope
@@ -10,7 +10,7 @@ Use a one-dimensional, planar, laminar, adiabatic, premixed methane–air flame 
 The software roles are:
 
 - **Cantera 3.2.0:** detailed gas chemistry, thermodynamics, mixture-averaged transport properties, and independent 1-D flame reference.
-- **OpenCFD OpenFOAM v2412 `reactingFoam`:** selected finite-volume flow and transport base for this experiment. This is a different project and release line from OpenFOAM Foundation v14.
+- **OpenCFD OpenFOAM v2412 `canteraReactingFoam`:** custom finite-volume flow and transport solver built from the pinned `reactingFoam` source. This is a different project and release line from OpenFOAM Foundation v14.
 - **HELICS 3.7.1:** time coordination and message transport between the simulator processes.
 
 The solver selection is recorded in [ADR-001](../../../docs/decisions/ADR-001-openfoam-solver-experiment-001.md). OpenCFD documents v2412 `reactingFoam` as a solver for combustion with chemical reactions and provides a compressible species-field formulation. Foundation v14 `XiFluid` is not selected because it is a premixed/partially-premixed RANS flame-progress model, not the detailed laminar GRI-Mech formulation required here.

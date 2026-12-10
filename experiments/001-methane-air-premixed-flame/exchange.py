@@ -129,9 +129,10 @@ def run_one_cell(request: dict) -> dict:
     initial_elements = _element_inventory(gas)
     initial_u = float(gas.int_energy_mass)
 
-    reactor = ct.IdealGasReactor(gas, energy="on", volume=volume, clone=True)
+    reactor = ct.IdealGasReactor(gas, energy="on", clone=True)
+    reactor.volume = volume
     network = ct.ReactorNet([reactor])
-    network.advance(request["time_start"] + request["delta_t"])
+    network.advance(request["delta_t"])
 
     phase = reactor.phase
     final_elements = _element_inventory(phase)
@@ -185,12 +186,12 @@ def run_one_cell(request: dict) -> dict:
 
 def _element_inventory(phase: ct.ThermoPhase) -> dict[str, float]:
     inventory = {}
-    for element in phase.element_names:
+    for m, element in enumerate(phase.element_names):
         total = 0.0
         for k in range(phase.n_species):
             total += (
                 phase.Y[k]
-                * phase.n_atoms(k, element)
+                * phase.n_atoms(k, m)
                 / phase.molecular_weights[k]
             )
         inventory[element] = float(total)

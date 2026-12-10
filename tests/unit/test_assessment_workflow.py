@@ -68,7 +68,8 @@ def test_not_applicable_requires_reason_and_evidence():
 
 def test_failed_benchmark_prevents_scientific_validation():
     required = ["metadata", "license", "installation", "interface", "schema", "units",
-                "time", "exchange", "coupling", "reproducibility", "invariant"]
+                "coordinates", "time", "serialization", "transport", "exchange",
+                "coupling", "reproducibility", "invariant"]
     checks = [{"category": category, "status": "passed"} for category in required]
     checks.extend([
         {"category": "benchmark", "status": "passed"},

@@ -203,7 +203,7 @@ def main() -> None:
     write_reaction_species(reactions, list(gas.species_names))
     thermo_text = thermophysical.read_text(encoding="utf-8")
     thermo_text = re.sub(
-        r'foamChemistryFile\\s+"[^"]+";',
+        r'foamChemistryFile\s+"[^"]+";',
         f'foamChemistryFile "<constant>/{reactions.name}";',
         thermo_text,
     )

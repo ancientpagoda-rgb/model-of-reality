@@ -14,7 +14,7 @@ def record():
     path.parent.mkdir(parents=True, exist_ok=True)
     value = {
         "id": "workflow-fixture", "name": "Workflow Fixture", "domain": ["testing"],
-        "purpose": "Test-only record.", "lifecycle": "candidate",
+        "purpose": "Test-only record.", "version": "fixture-v1", "lifecycle": "candidate",
         "compatibility": "not_assessed",
         "assessment": {"date": "2026-12-10", "assessor": "test", "evidence": []}
     }
@@ -83,12 +83,13 @@ def test_candidate_search():
 
 
 def test_report_and_assessment_round_trip(record):
-    report_path = create_report("workflow-fixture", "test-1", "Linux", "x86_64", "Python 3.11")
+    report_path = create_report("workflow-fixture", None, "Linux", "x86_64", "Python 3.11")
     report_id = report_path.stem
     add_check(report_id, "metadata-review", "metadata", "passed", "Source and purpose reviewed.", ["https://example.org"])
     add_check(report_id, "license-review", "license", "passed", "License text reviewed.", ["https://example.org/license"])
     add_check(report_id, "install-test", "installation", "passed", "Fixture install test passed.", ["test log"])
     report, model_path = assess(report_id)
+    assert report["model_version"] == "fixture-v1"
     assert report["resulting_status"] == "installable"
     assert json.loads(model_path.read_text(encoding="utf-8"))["compatibility"] == "installable"
     report_path.unlink(missing_ok=True)

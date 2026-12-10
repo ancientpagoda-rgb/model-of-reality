@@ -1,22 +1,117 @@
 {
-  "id":"cantera","name":"Cantera","domain":["chemical-kinetics","thermodynamics","transport-phenomena"],
-  "purpose":"Object-oriented software for chemical kinetics, thermodynamic and transport properties, chemical equilibrium, reactor networks, and one-dimensional flame calculations.",
-  "source":{"repository_url":"https://github.com/Cantera/cantera","documentation_url":"https://cantera.org/stable/reference/index.html","website_url":"https://cantera.org/"},
-  "license":{"spdx_id":"BSD-3-Clause","license_url":"https://github.com/Cantera/cantera/blob/main/License.txt","notes":"The repository license text has the three conditions associated with the BSD 3-Clause license. The file does not state an SPDX identifier. Review third-party dependency licenses separately.","verified":true},
-  "implementation":{"languages":["C++","Python","C","Fortran 90","MATLAB"],"runtimes":["Python 3.10 or later for the Python interface"],"platforms":["Linux","Windows","macOS"],"hardware":[],"dependencies":["SUNDIALS","Boost headers","SCons","HDF5/HighFive where enabled"]},
-  "interfaces":[
-    {"kind":"Python API","version":"3.2.0","description":"Documented Python module and examples.","documentation_url":"https://cantera.org/3.2/python/index.html"},
-    {"kind":"C++ API","version":"3.2.0","description":"Documented C++ interface.","documentation_url":"https://cantera.org/stable/reference/cxx/index.html"},
-    {"kind":"C API","version":"3.2.0","description":"C interface generated from the C++ API.","documentation_url":"https://cantera.org/stable/reference/clib/index.html"},
-    {"kind":"Fortran 90","version":"3.2.0","description":"Fortran module interface.","documentation_url":"https://cantera.org/stable/examples/fortran/index.html"},
-    {"kind":"MATLAB toolbox","version":"3.2.0","description":"Experimental replacement toolbox; not all C++ and Python features are available.","documentation_url":"https://cantera.org/stable/matlab/index.html"}
+  "id": "cantera",
+  "name": "Cantera",
+  "domain": [
+    "chemical-kinetics",
+    "thermodynamics",
+    "transport-phenomena"
   ],
-  "variables":[],
-  "scales":{"spatial":"Zero-dimensional reactor models and one-dimensional flame calculations are documented; exact scope depends on the selected model.","temporal":"Time-dependent reactor and kinetics calculations; exact integration settings depend on the selected solver and problem."},
-  "benchmarks":[],
-  "limitations":["This record describes documented capabilities, not a validated integration with another registry model.","The MATLAB toolbox is experimental.","The legacy MATLAB interface was discontinued after version 3.0.","Specific species, reaction mechanisms, phases, and transport models require their own provenance and validity review."],
-  "assumptions":["The initial registry entry refers to the Cantera 3.2.0 stable release unless a report records another exact version."],
-  "maintenance":{"status":"active","last_release":"2025-11-17","last_commit_date":null,"evidence_url":"https://cantera.org/stable/reference/releasenotes/v3.2.html"},
-  "lifecycle":"under_review","compatibility":"not_assessed",
-  "assessment":{"date":"2026-12-10","assessor":"Model of Reality project research","environment":"Desk research only; no candidate code executed.","evidence":["https://github.com/Cantera/cantera","https://github.com/Cantera/cantera/blob/main/License.txt","https://cantera.org/stable/reference/index.html","https://cantera.org/3.2/install/index.html","https://cantera.org/stable/reference/releasenotes/v3.2.html"],"limitations":["Source, license text, documented interfaces, and stable release information were reviewed.","No installation, interface execution, data exchange, coupling, reproducibility, invariant, or benchmark tests were run.","The license SPDX mapping is inferred from the license text and should be confirmed during formal legal review."]}
+  "purpose": "Object-oriented software for chemical kinetics, thermodynamic and transport properties, chemical equilibrium, reactor networks, and one-dimensional flame calculations.",
+  "source": {
+    "repository_url": "https://github.com/Cantera/cantera",
+    "documentation_url": "https://cantera.org/stable/reference/index.html",
+    "website_url": "https://cantera.org/"
+  },
+  "license": {
+    "spdx_id": "BSD-3-Clause",
+    "license_url": "https://github.com/Cantera/cantera/blob/main/License.txt",
+    "notes": "The repository license text has the three conditions associated with the BSD 3-Clause license. The file does not state an SPDX identifier. Review third-party dependency licenses separately.",
+    "verified": true
+  },
+  "implementation": {
+    "languages": [
+      "C++",
+      "Python",
+      "C",
+      "Fortran 90",
+      "MATLAB"
+    ],
+    "runtimes": [
+      "Python 3.10 or later for the Python interface"
+    ],
+    "platforms": [
+      "Linux",
+      "Windows",
+      "macOS"
+    ],
+    "hardware": [],
+    "dependencies": [
+      "SUNDIALS",
+      "Boost headers",
+      "SCons",
+      "HDF5/HighFive where enabled"
+    ]
+  },
+  "interfaces": [
+    {
+      "kind": "Python API",
+      "version": "3.2.0",
+      "description": "Documented Python module and examples.",
+      "documentation_url": "https://cantera.org/3.2/python/index.html"
+    },
+    {
+      "kind": "C++ API",
+      "version": "3.2.0",
+      "description": "Documented C++ interface.",
+      "documentation_url": "https://cantera.org/stable/reference/cxx/index.html"
+    },
+    {
+      "kind": "C API",
+      "version": "3.2.0",
+      "description": "C interface generated from the C++ API.",
+      "documentation_url": "https://cantera.org/stable/reference/clib/index.html"
+    },
+    {
+      "kind": "Fortran 90",
+      "version": "3.2.0",
+      "description": "Fortran module interface.",
+      "documentation_url": "https://cantera.org/stable/examples/fortran/index.html"
+    },
+    {
+      "kind": "MATLAB toolbox",
+      "version": "3.2.0",
+      "description": "Experimental replacement toolbox; not all C++ and Python features are available.",
+      "documentation_url": "https://cantera.org/stable/matlab/index.html"
+    }
+  ],
+  "variables": [],
+  "scales": {
+    "spatial": "Zero-dimensional reactor models and one-dimensional flame calculations are documented; exact scope depends on the selected model.",
+    "temporal": "Time-dependent reactor and kinetics calculations; exact integration settings depend on the selected solver and problem."
+  },
+  "benchmarks": [],
+  "limitations": [
+    "This record describes documented capabilities, not a validated integration with another registry model.",
+    "The MATLAB toolbox is experimental.",
+    "The legacy MATLAB interface was discontinued after version 3.0.",
+    "Specific species, reaction mechanisms, phases, and transport models require their own provenance and validity review."
+  ],
+  "assumptions": [
+    "The initial registry entry refers to the Cantera 3.2.0 stable release unless a report records another exact version."
+  ],
+  "maintenance": {
+    "status": "active",
+    "last_release": "2025-11-17",
+    "last_commit_date": "2026-12-09",
+    "evidence_url": "https://cantera.org/stable/reference/releasenotes/v3.2.html"
+  },
+  "lifecycle": "under_review",
+  "compatibility": "not_assessed",
+  "assessment": {
+    "date": "2026-12-10",
+    "assessor": "Model of Reality project research",
+    "environment": "Desk research only; no candidate code executed.",
+    "evidence": [
+      "https://github.com/Cantera/cantera",
+      "https://github.com/Cantera/cantera/blob/main/License.txt",
+      "https://cantera.org/stable/reference/index.html",
+      "https://cantera.org/3.2/install/index.html",
+      "https://cantera.org/stable/reference/releasenotes/v3.2.html"
+    ],
+    "limitations": [
+      "Source, license text, documented interfaces, and stable release information were reviewed.",
+      "No installation, interface execution, data exchange, coupling, reproducibility, invariant, or benchmark tests were run.",
+      "The license SPDX mapping is inferred from the license text and should be confirmed during formal legal review."
+    ]
+  }
 }

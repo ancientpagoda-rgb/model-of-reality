@@ -156,6 +156,12 @@ def run_one_cell(request: dict) -> dict:
     if any(value < 0 for value in y) or abs(sum(y) - 1.0) > 1e-10:
         raise RuntimeError("returned mass fractions failed validation")
 
+    # Reactor phases provide the chemistry state but may not retain a transport
+    # model. Evaluate transport on a separate mixture-averaged Solution at the
+    # exact final thermodynamic state.
+    transport_gas = ct.Solution("gri30.yaml", transport_model="mixture-averaged")
+    transport_gas.TPY = phase.T, phase.P, phase.Y
+
     response = {
         "contract_version": request["contract_version"],
         "run_id": request["run_id"],
@@ -167,9 +173,9 @@ def run_one_cell(request: dict) -> dict:
         "pressure": [float(phase.P)],
         "density": [float(phase.density)],
         "mass_fractions": [y],
-        "viscosity": [float(phase.viscosity)],
-        "thermal_conductivity": [float(phase.thermal_conductivity)],
-        "mass_diffusion_coefficients_mass": [phase.mix_diff_coeffs_mass.tolist()],
+        "viscosity": [float(transport_gas.viscosity)],
+        "thermal_conductivity": [float(transport_gas.thermal_conductivity)],
+        "mass_diffusion_coefficients_mass": [transport_gas.mix_diff_coeffs_mass.tolist()],
         "integrator_status": ["success"],
         "mechanism_id": request["mechanism_id"],
         "checks": {

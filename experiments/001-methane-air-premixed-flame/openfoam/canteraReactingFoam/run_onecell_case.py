@@ -38,11 +38,17 @@ def replace_entry(text: str, key: str, value: str) -> str:
     return changed
 
 
-def foam_scalar(name: str, dimensions: str, value: float, patches: list[tuple[str, str]], location: str = "1e-06") -> str:
+def foam_scalar(name: str, dimensions: str, value: float, patches: list[tuple[str, str]], location: str = "1e-06", fixed_values: dict[str, float] | None = None) -> str:
     boundary = []
     for patch, patch_type in patches:
-        kind = "empty" if patch_type == "empty" else "zeroGradient"
-        boundary.append(f"    {patch}\n    {{\n        type {kind};\n    }}")
+        if patch_type == "empty":
+            boundary.append(f"    {patch}\n    {{\n        type empty;\n    }}")
+        elif fixed_values and patch in fixed_values:
+            boundary.append(
+                f"    {patch}\n    {{\n        type fixedValue;\n        value uniform {fixed_values[patch]:.17g};\n    }}"
+            )
+        else:
+            boundary.append(f"    {patch}\n    {{\n        type zeroGradient;\n    }}")
     return f"""FoamFile
 {{
     version 2.0;

@@ -48,7 +48,7 @@ def foam_scalar(name: str, dimensions: str, value: float, patches: list[tuple[st
     version 2.0;
     format ascii;
     class volScalarField;
-    location "1e-06";
+    location "{location}";
     object {name};
 }}
 dimensions {dimensions};
@@ -70,7 +70,7 @@ def foam_vector(name: str, dimensions: str, value: str, patches: list[tuple[str,
     version 2.0;
     format ascii;
     class volVectorField;
-    location "0";
+    location "{location}";
     object {name};
 }}
 dimensions {dimensions};
@@ -233,20 +233,20 @@ def main() -> None:
             item.unlink()
 
     (zero / "p").write_text(
-        foam_scalar("p", "[1 -1 -2 0 0 0 0]", 100000.0, patches),
+        foam_scalar("p", "[1 -1 -2 0 0 0 0]", 100000.0, patches, location="0"),
         encoding="utf-8",
     )
     (zero / "T").write_text(
-        foam_scalar("T", "[0 0 0 1 0 0 0]", 298.0, patches),
+        foam_scalar("T", "[0 0 0 1 0 0 0]", 298.0, patches, location="0"),
         encoding="utf-8",
     )
     (zero / "U").write_text(
-        foam_vector("U", "[0 1 -1 0 0 0 0]", "(0 0 0)", patches),
+        foam_vector("U", "[0 1 -1 0 0 0 0]", "(0 0 0)", patches, location="0"),
         encoding="utf-8",
     )
     for name, y in zip(gas.species_names, initial_y):
         (zero / name).write_text(
-            foam_scalar(name, "[0 0 0 0 0 0 0]", float(y), patches),
+            foam_scalar(name, "[0 0 0 0 0 0 0]", float(y), patches, location="0"),
             encoding="utf-8",
         )
 

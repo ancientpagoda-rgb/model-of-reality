@@ -451,7 +451,8 @@ def main() -> None:
         "mass_fraction_sum": mass_fraction_sum,
         "max_relative_density_error": rho_error,
         "max_relative_absolute_internal_energy_error": u_error,
-        "max_relative_corrected_diffusion_flux_sum": flux_error,\n        "max_provisional_diffusion_flux_kg_s": provisional_flux,
+        "max_relative_corrected_diffusion_flux_sum": flux_error,
+        "max_provisional_diffusion_flux_kg_s": provisional_flux,
         "solver_completed": True,
         "log_file": str(log),
     }

@@ -104,14 +104,14 @@ def main() -> None:
     fields_source, reaction_count = re.subn(
         r'Info<<\s*"Creating reaction model\\n"\s*<<\s*endl;\s*'
         r'autoPtr<\s*CombustionModel<\s*psiReactionThermo\s*>\s*>\s*'
-        r'reaction\s*\\(.*?\\n\\);',
+        r'reaction\s*\(.*?\n\);',
         "",
         fields_source,
         count=1,
         flags=re.DOTALL,
     )
     fields_source, qdot_count = re.subn(
-        r'volScalarField\s+Qdot\s*\\(.*?\\n\\);',
+        r'volScalarField\s+Qdot\s*\(.*?\n\);',
         "",
         fields_source,
         count=1,

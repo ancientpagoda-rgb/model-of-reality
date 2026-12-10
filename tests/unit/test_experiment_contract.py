@@ -1,0 +1,27 @@
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CONTRACT = ROOT / "experiments/001-methane-air-premixed-flame/contract.json"
+
+
+def test_first_reacting_flow_contract_is_valid_json_and_scoped():
+    contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+    assert contract["status"] == "specification_only"
+    assert contract["experiment_id"] == "001-methane-air-premixed-flame"
+    assert contract["physical_case"]["equivalence_ratio"] == 1.0
+    assert contract["physical_case"]["initial_pressure_Pa"] == 100000.0
+    assert contract["physical_case"]["mechanism_file"] == "gri30.yaml"
+    assert contract["software"]["openfoam"]["version_selection_status"] == "blocked_pending_solver_fit_review"
+
+
+def test_exchange_contract_covers_required_physical_dimensions():
+    contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+    outgoing = {name for name, _unit in contract["fields"]["openfoam_to_cantera"]}
+    incoming = {name for name, _unit in contract["fields"]["cantera_to_openfoam"]}
+    assert {"cell_ids", "cell_volumes", "density", "temperature", "pressure", "mass_fractions"} <= outgoing
+    assert {"cell_ids", "temperature", "pressure", "density", "mass_fractions", "mass_diffusion_coefficients_mass"} <= incoming
+    assert contract["mapping"]["live_mapping"]
+    assert contract["time"]["interval_selection"]
+    assert contract["checks"]["chemistry"]["element_inventory_relative_max"] > 0
+    assert contract["references"]["experiment"]["experimental_laminar_burning_velocity_range_cm_s"] == [35.3, 37.5]

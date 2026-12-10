@@ -66,4 +66,4 @@ See [the complete workflow guide](docs/registry-workflow.md). The command report
 
 ## Project status
 
-The registry schemas, assessment CLI, conservative status derivation, and first three researched model records are in place. Runtime compatibility and scientific validation remain untested.
+The registry schemas, assessment CLI, conservative status derivation, and linked metadata-only reports for Cantera, OpenFOAM Foundation Edition, and HELICS are in place. Runtime compatibility, data exchange, coupling, and scientific validation remain untested.

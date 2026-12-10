@@ -7,10 +7,11 @@ This is desk research. It verifies selected public source repositories, license 
 ## Cantera
 
 - Canonical repository: https://github.com/Cantera/cantera
-- Stable release identified in the official release notes: 3.2.0, published 2025-11-17.
+- Latest stable release identified through the official release notes and GitHub Releases API: 3.2.0, published 2025-11-17 in the release notes (2025-11-18 UTC on GitHub).
 - Scientific scope: chemical kinetics, thermodynamic and transport properties, equilibrium, reactor networks, and one-dimensional flames.
 - Documented interfaces: Python, C++, C, Fortran 90, and MATLAB. The current MATLAB toolbox is experimental. The legacy MATLAB interface was discontinued after 3.0.
 - License: the repository's `License.txt` contains the three BSD conditions. The file does not state an SPDX identifier; the registry records BSD-3-Clause with that qualification.
+- Maintenance evidence: latest repository commit observed 2026-12-09.
 - Installation: official documentation describes Conda and pip for Python, packages for selected Linux distributions, and source builds. Python 3.10 or later is supported.
 - Potential role: detailed chemical and thermodynamic submodels. Exact coupling variables and conservation behavior must be defined and tested.
 
@@ -29,6 +30,7 @@ Primary sources:
 - Scientific scope: mesh-based computational fluid dynamics and related continuum physics. The Foundation describes reacting flows, turbulence, heat transfer, solid dynamics, and electromagnetics.
 - Main interfaces: case-based command-line applications and C++ libraries.
 - License: the repository's `COPYING` states GNU GPL version 3, or any later version at the user's option.
+- Maintenance evidence: latest repository commit observed 2026-12-09; the version 14 release is dated 2026-07-14 by the Foundation.
 - Platform note: the Foundation's source compilation guide is Linux-focused. Its download page describes Windows via WSL and macOS via Multipass.
 - Potential role: spatially resolved flow and transport fields. A Cantera coupling must define exchanged quantities, units, locations, time levels, and conservation rules.
 
@@ -47,6 +49,7 @@ Primary sources:
 - Critical distinction: HELICS does not itself simulate domain physics. It connects existing simulators. It is an integration framework, not a replacement for Cantera or OpenFOAM.
 - Interfaces: C++ and C APIs, with documented bindings that include Python, Java, Octave, Julia, MATLAB, and Simulink. Some bindings are experimental. PyHELICS exposes the C API through CFFI.
 - License: explicit BSD-3-Clause license in the repository.
+- Latest release verified through the repository Releases API: v3.7.1, published 2026-11-21. Latest repository commit observed 2026-12-06.
 - Examples: the official quick start includes a runnable two-federate Python example.
 - Potential role: orchestration and transport for independent models. It does not define shared scientific semantics, units, coordinate transformations, conservation, or model validity.
 

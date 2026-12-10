@@ -187,17 +187,23 @@ def write_thermo(gas: ct.Solution, path: Path) -> None:
 
 def write_reaction_species(reactions_file: Path, species: list[str]) -> None:
     text = reactions_file.read_text(encoding="utf-8")
-    pattern = r"(?s)(\bspecies\s*\()\s*.*?(\)\s*;)"
+    # OpenCFD v2412 foamChemistryReader format stores a count on the line
+    # between the keyword and the parenthesized species list.
+    pattern = r"(?s)(\\bspecies\\s+)\\d+\\s*(\\()\\s*.*?(\\)\\s*;)"
     changed, count = re.subn(
         pattern,
-        lambda m: m.group(1) + "\n    " + "\n    ".join(species) + "\n" + m.group(2),
+        lambda m: (
+            m.group(1) + str(len(species)) + "\\n" + m.group(2) + "\\n    "
+            + "\\n    ".join(species) + "\\n" + m.group(3)
+        ),
         text,
         count=1,
     )
     if count != 1:
-        raise RuntimeError(f"Could not locate species list in {reactions_file}")
+        raise RuntimeError(
+            f"Could not locate counted OpenFOAM species list in {reactions_file}"
+        )
     reactions_file.write_text(changed, encoding="utf-8")
-
 
 
 def set_pimple_controls(path: Path) -> None:

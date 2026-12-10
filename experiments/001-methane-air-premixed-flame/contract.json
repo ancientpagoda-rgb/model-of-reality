@@ -70,7 +70,7 @@
     "species_basis": "mass fractions",
     "numeric_format": "IEEE-754 binary64",
     "unit_system": "SI",
-    "energy_conversion": "Must be defined from the exact OpenCFD v2412 reactingFoam energy equation; do not assume internal energy or add a second reaction heat source."
+    "energy_conversion": "Use OpenFOAM absoluteInternalEnergy and map Cantera phase.int_energy_mass to thermo.he(). Generate OpenFOAM species JANAF/NASA7 data from the same pinned gri30.yaml mechanism. Verify mixture internal energy at representative temperatures and compositions before live exchange. Disable/bypass OpenFOAM reaction->R(Yi) and Qdot for the Cantera-owned chemistry interval."
   },
   "fields": {
     "openfoam_to_cantera": [
@@ -250,6 +250,7 @@
     "one_cell_test_status": "passed_4_tests",
     "reference_status": "solved_grid_and_domain_convergence_pending",
     "ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612192163",
-    "general_ci_status": "passed_22_tests"
+    "general_ci_status": "passed_22_tests",
+    "energy_mapping_status": "design_selected_absolute_internal_energy_nasa7_parity_test_pending"
   }
 }

@@ -1,0 +1,64 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from mor_registry.workflow import add_check, assess, create_report, derive_status, list_candidates
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture
+def record():
+    path = ROOT / "registry" / "records" / "workflow-fixture.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    value = {
+        "id": "workflow-fixture", "name": "Workflow Fixture", "domain": ["testing"],
+        "purpose": "Test-only record.", "lifecycle": "candidate",
+        "compatibility": "not_assessed",
+        "assessment": {"date": "2026-12-10", "assessor": "test", "evidence": []}
+    }
+    path.write_text(json.dumps(value), encoding="utf-8")
+    yield value
+    path.unlink(missing_ok=True)
+
+
+def test_status_requires_all_gates():
+    report = {"checks": [
+        {"category": "metadata", "status": "passed"},
+        {"category": "license", "status": "passed"},
+        {"category": "installation", "status": "passed"},
+        {"category": "interface", "status": "passed"},
+    ]}
+    assert derive_status(report) == "interface_verified"
+    report["checks"].append({"category": "exchange", "status": "passed"})
+    assert derive_status(report) == "interface_verified"
+
+
+def test_blocking_failure_overrides_passed_gates():
+    report = {"checks": [
+        {"category": "metadata", "status": "passed"},
+        {"category": "license", "status": "failed"},
+    ]}
+    assert derive_status(report) == "blocked"
+
+
+def test_no_checks_means_not_assessed():
+    assert derive_status({"checks": []}) == "not_assessed"
+
+
+def test_candidate_search():
+    assert any(item["id"] == "cantera" for item in list_candidates("chemical"))
+
+
+def test_report_and_assessment_round_trip(record):
+    report_path = create_report("workflow-fixture", "test-1", "Linux", "x86_64", "Python 3.11")
+    report_id = report_path.stem
+    add_check(report_id, "metadata-review", "metadata", "passed", "Source and purpose reviewed.", ["https://example.org"])
+    add_check(report_id, "license-review", "license", "passed", "License text reviewed.", ["https://example.org/license"])
+    add_check(report_id, "install-test", "installation", "passed", "Fixture install test passed.", ["test log"])
+    report, model_path = assess(report_id)
+    assert report["resulting_status"] == "installable"
+    assert json.loads(model_path.read_text(encoding="utf-8"))["compatibility"] == "installable"
+    report_path.unlink(missing_ok=True)
+    model_path.unlink(missing_ok=True)

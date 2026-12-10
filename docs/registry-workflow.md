@@ -14,7 +14,7 @@ mor-registry add-check cantera-YYYY-MM-DD --id metadata-review --category metada
 mor-registry assess cantera-YYYY-MM-DD
 ```
 
-The date in the report ID is generated on the day the report is created. Use the actual ID printed by the command.
+The date in the report ID is generated on the day the report is created. Use the actual ID printed by the command. If `--version` is omitted, the workflow uses the version in the model record.
 
 ## Assessment procedure
 
@@ -27,7 +27,7 @@ The date in the report ID is generated on the day the report is created. Use the
 
 ## Status gates
 
-The workflow uses cumulative gates. A later status requires every category in its gate to have at least one `passed` check. A failed or blocked check in a blocking category sets the result to `blocked`.
+The workflow uses cumulative gates. A later status requires every category in its gate to have at least one `passed` check with evidence. Every check, including failed and skipped checks, must include a summary and at least one evidence item. A failed or blocked check in a blocking category sets the result to `blocked`.
 
 - `metadata_only`: metadata.
 - `installable`: metadata, license, installation.

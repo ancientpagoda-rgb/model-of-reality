@@ -64,7 +64,7 @@
         fvOptions(rho, he)
     );
 
-    // No reaction->Qdot() term is permitted. Cantera's adiabatic reactor
+    // No OpenFOAM heat-release term is permitted. Cantera's adiabatic reactor
     // already accounts for the chemistry energy change in its T/Y update.
     EEqn.relax();
     fvOptions.constrain(EEqn);

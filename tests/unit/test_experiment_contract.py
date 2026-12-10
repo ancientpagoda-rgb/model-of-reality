@@ -16,7 +16,7 @@ def test_first_reacting_flow_contract_is_valid_json_and_scoped():
     assert contract["software"]["openfoam"]["version"] == "v2412"
     assert contract["software"]["openfoam"]["solver"] == "canteraReactingFoam"
     assert contract["software"]["openfoam"]["stock_solver"] == "reactingFoam"
-    assert contract["software"]["openfoam"]["solver_selection_status"] == "selected_source_overlay_written_compile_pending"
+    assert contract["software"]["openfoam"]["solver_selection_status"] == "selected_compiled_runtime_pending"
     assert contract["implementation"]["adapter_status"] == "cantera_side_batch_adapter_implemented_openfoam_solver_compiled_file_exchange_runtime_pending"
 
 

@@ -1,21 +1,25 @@
 # Experiment 001 — Stoichiometric methane–air premixed flame
 
-**Status:** Specification drafted; no adapter or candidate runtime has been written or executed.  
+**Status:** Solver selected; standalone Cantera reference and one-cell exchange test harness added. CI execution is pending. No OpenFOAM adapter has been written.  
 **Purpose:** Define a narrow, reproducible test of spatial flow, detailed chemistry, transport, time coordination, and conservation before implementation.
 
 ## 1. Decision and scope
 
 Use a one-dimensional, planar, laminar, adiabatic, premixed methane–air flame at ambient conditions.
 
-The three projects have distinct roles:
+The software roles are:
 
-- **Cantera 3.2.0:** detailed gas chemistry, thermodynamics, and mixture-averaged transport properties. It also supplies the independent 1-D flame reference calculation.
-- **OpenFOAM Foundation Edition 14:** finite-volume framework for flow and transport. Its v14 combustion module `XiFluid` is a premixed RANS flame-progress/flame-wrinkling model, not the detailed species-resolved laminar GRI-Mech solver needed here. It is not selected for this case.
-- **HELICS 3.7.1:** time coordination and message transport between the two simulator processes.
+- **Cantera 3.2.0:** detailed gas chemistry, thermodynamics, mixture-averaged transport properties, and independent 1-D flame reference.
+- **OpenCFD OpenFOAM v2412 `reactingFoam`:** selected finite-volume flow and transport base for this experiment. This is a different project and release line from OpenFOAM Foundation v14.
+- **HELICS 3.7.1:** time coordination and message transport between the simulator processes.
 
-This is a proposed integration experiment, not a claim that these versions already interoperate. The exact OpenFOAM Foundation v14 solver and its extension points must be confirmed from that release's source before implementation. Do not assume that a solver name or API from OpenCFD, an older Foundation release, or another fork applies to Foundation v14.
+The solver selection is recorded in [ADR-001](../../../docs/decisions/ADR-001-openfoam-solver-experiment-001.md). OpenCFD documents v2412 `reactingFoam` as a solver for combustion with chemical reactions and provides a compressible species-field formulation. Foundation v14 `XiFluid` is not selected because it is a premixed/partially-premixed RANS flame-progress model, not the detailed laminar GRI-Mech formulation required here.
 
-**Version-specific finding:** the Foundation v14 release notes identify a rewritten `XiFluid` combustion solver. Its source guide describes a compressible premixed/partially-premixed RANS model based on Weller's b-Xi approach, with a flame-speed model and flame-wrinkling model. That is not the detailed finite-rate, per-species GRI-Mech formulation required by this experiment. The likely Foundation v14 route is a custom laminar reacting solver/module built on the finite-volume fluid, thermodynamics, and transport components. This is a significant implementation task. Before choosing it, compare that route with a separately versioned OpenFOAM release/edition that already exposes a suitable detailed-chemistry solver. No choice is made here.
+**Coupling rule:** Cantera owns chemical kinetics in this experiment. OpenFOAM's internal chemistry integration and combustion source terms must be disabled or bypassed for the same coupling interval. Do not run two chemistry systems or add a second chemical heat-release source.
+
+**Energy rule:** Cantera's adiabatic constant-volume reactor conserves internal energy. Before writing the OpenFOAM-side adapter, inspect the exact OpenCFD v2412 `reactingFoam` energy equation and thermodynamics package. Define and test the conversion from Cantera's internal-energy state to the OpenFOAM energy variable. Do not assume that the OpenFOAM variable is internal energy.
+
+The selection pins a solver source line, not a proven integration. Compilation, laminar operation with internal chemistry disabled, energy-variable compatibility, and runtime exchange remain unverified.
 
 ### In scope
 
@@ -255,19 +259,18 @@ Do not assign `coupling_verified` until the specific OpenFOAM–Cantera–HELICS
 
 ## 10. Implementation order (adapter remains unstarted)
 
-1. Pin and checksum Cantera, mechanism, OpenFOAM Foundation v14 source/build, HELICS, compiler, and runtime environment.
-2. Confirm the exact Foundation v14 solver, its energy variable, species transport implementation, and supported extension points.
-3. Implement the Cantera-only 1-D reference and save its result as a benchmark artifact.
-4. Implement and test the exchange-envelope validator without connecting simulators.
-5. Test one-cell Cantera constant-volume reactor requests and conservation checks.
-6. Test HELICS message delivery, time grants, step identity, and failure handling with mock federates.
-7. Implement the OpenFOAM-side cell export/import and conservative field mapping.
-8. Run a small cell-count coupled case; then perform grid and coupling-step refinement.
-9. Record the result in a versioned compatibility report.
+1. Pin and checksum Cantera 3.2.0, GRI-Mech, OpenCFD OpenFOAM v2412 source/build, HELICS 3.7.1, compiler, and runtime environment.
+2. Inspect the exact OpenCFD v2412 `reactingFoam` species and energy equations. Confirm laminar operation with built-in chemistry disabled and define the energy conversion.
+3. Run `cantera_reference.py` and save the Cantera-only 1-D flame benchmark artifact.
+4. Run `tests/experiment001/test_one_cell_exchange.py`; validate the one-cell exchange and conservation checks.
+5. Test HELICS message delivery, time grants, step identity, and failure handling with mock federates.
+6. Only after steps 1–5 pass, implement the OpenFOAM-side cell export/import and conservative field mapping.
+7. Run a small coupled case; then perform grid, domain-length, and coupling-step refinement.
+8. Record the result in a versioned compatibility report.
 
 No adapter code should be written until steps 1–6 are specified and the OpenFOAM solver/energy formulation is confirmed.
 
-## 11. Primary sources
+## 11. Implementation files\n\n- Solver decision: [ADR-001](../../../docs/decisions/ADR-001-openfoam-solver-experiment-001.md)\n- Standalone reference: `cantera_reference.py`\n- Exchange contract test harness: `exchange.py`\n- One-cell tests: `tests/experiment001/test_one_cell_exchange.py`\n- CI workflow: `.github/workflows/experiment-001.yml`\n\n## 12. Primary sources
 
 - Cantera 3.2.0 freely propagating methane–air flame example: https://cantera.org/stable/examples/python/onedim/flame_initial_guess.html
 - Cantera 1-D flame model reference: https://www.cantera.org/stable/reference/onedim/index.html
@@ -284,12 +287,12 @@ No adapter code should be written until steps 1–6 are specified and the OpenFO
 - Mitu et al. (2022), experimental and GRI-Mech reference data: https://www.mdpi.com/1996-1073/15/14/5058
 - OpenFOAM Foundation source repository for the selected release: https://github.com/OpenFOAM/OpenFOAM-14
 
-## 12. Open technical questions
+## 13. Open technical questions
 
 These are blocking questions for implementation, not reasons to change the project architecture:
 
-- Confirm the Foundation v14 solver and the exact source extension point for externally integrated chemistry.
-- Confirm whether the solver uses sensible enthalpy, internal energy, or another energy variable; verify the conversion from Cantera's constant-volume reactor state.
+- Confirm the exact OpenCFD v2412 `reactingFoam` source extension point for externally integrated chemistry.
+- Confirm whether OpenCFD v2412 `reactingFoam` uses sensible enthalpy, internal energy, or another energy variable; verify the conversion from Cantera's constant-volume reactor state.
 - Confirm the exact Cantera 3.2.0 mass-based mixture-averaged diffusion API and its relationship to the selected OpenFOAM face-flux formulation.
 - Select coupling interval only after a time-step study.
 - Set final numerical tolerances from solver behavior and reference uncertainty, not from arbitrary defaults.

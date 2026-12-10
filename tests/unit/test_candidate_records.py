@@ -28,5 +28,5 @@ def test_candidate_catalog_is_valid_json_and_keeps_other_leads_unassessed():
     by_id = {item["id"]: item for item in catalog["candidates"]}
     assert {"cantera", "openfoam", "helics"} <= by_id.keys()
     for model_id in ("cantera", "openfoam", "helics"):
-        assert by_id[model_id]["compatibility"] == "not_assessed"
+        assert by_id[model_id]["compatibility"] == "metadata_only"
     assert by_id["mosaik"]["compatibility"] == "not_assessed"

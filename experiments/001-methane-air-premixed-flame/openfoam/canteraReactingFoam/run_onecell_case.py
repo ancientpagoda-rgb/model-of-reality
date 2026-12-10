@@ -38,7 +38,7 @@ def replace_entry(text: str, key: str, value: str) -> str:
     return changed
 
 
-def foam_scalar(name: str, dimensions: str, value: float, patches: list[tuple[str, str]]) -> str:
+def foam_scalar(name: str, dimensions: str, value: float, patches: list[tuple[str, str]], location: str = "1e-06") -> str:
     boundary = []
     for patch, patch_type in patches:
         kind = "empty" if patch_type == "empty" else "zeroGradient"
@@ -60,7 +60,7 @@ boundaryField
 """
 
 
-def foam_vector(name: str, dimensions: str, value: str, patches: list[tuple[str, str]]) -> str:
+def foam_vector(name: str, dimensions: str, value: str, patches: list[tuple[str, str]], location: str = "0") -> str:
     boundary = []
     for patch, patch_type in patches:
         kind = "empty" if patch_type == "empty" else "zeroGradient"

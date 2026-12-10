@@ -158,7 +158,7 @@ def main() -> None:
     tutorial = next(
         (p for p in candidates if (p / "system/blockMeshDict").is_file()
          and (p / "constant/thermophysicalProperties").is_file()
-         and (p / "0/Ydefault").is_file()),
+         and (p / "0/CH4").is_file()),
         None,
     )
     if tutorial is None:

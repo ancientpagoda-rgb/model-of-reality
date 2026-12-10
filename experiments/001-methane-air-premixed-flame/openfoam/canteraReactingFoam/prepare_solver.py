@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Prepare a v2412 reactingFoam source copy with the Experiment 001 overlay.
 
+The build container must provide Python 3 for archive verification and extraction.
+
 This script does not build OpenFOAM itself. Run it inside an initialized
 OpenCFD v2412 shell, then run wmake in the generated user application.
 """

@@ -30,6 +30,13 @@ jobs:
           fi
           echo "OPENFOAM_BASHRC=$bashrc" >> "$GITHUB_ENV"
           echo "Using $bashrc"
+      - name: Install Python for the source preparation script
+        shell: bash
+        run: |
+          if ! command -v python3 >/dev/null 2>&1; then
+            apt-get update
+            apt-get install -y python3
+          fi
       - name: Build custom solver from pinned v2412 source
         shell: bash
         run: |

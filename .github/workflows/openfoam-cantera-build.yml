@@ -33,7 +33,11 @@ jobs:
       - name: Build custom solver from pinned v2412 source
         shell: bash
         run: |
+          set +e
           source "$OPENFOAM_BASHRC"
+          source_status=$?
+          set -e
+          test "$source_status" -eq 0
           test "$WM_PROJECT_VERSION" = "v2412" -o "$WM_PROJECT_VERSION" = "2412"
           bash experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/build.sh
           test -x "$WM_PROJECT_USER_DIR/applications/bin/canteraReactingFoam" || command -v canteraReactingFoam

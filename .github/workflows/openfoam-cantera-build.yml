@@ -54,6 +54,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          source "$OPENFOAM_BASHRC"
           solver_dir="$WM_PROJECT_USER_DIR/applications/solvers/canteraReactingFoam"
           ! grep -Eq 'CombustionModel|Qdot' "$solver_dir/createFields.H"
           ! grep -Eq 'reaction->R|reaction->Qdot|Qdot' "$solver_dir/YEqn.H" "$solver_dir/EEqn.H" "$solver_dir/setRDeltaT.H"

@@ -19,7 +19,8 @@ import urllib.request
 
 
 URL = "https://dl.openfoam.com/source/v2412/OpenFOAM-v2412.tgz"
-EXPECTED_MD5 = "9c15c28b30ae86cc47837a8110d8e601"\nEXPECTED_SHA256 = "c353930105c39b75dac7fa7cfbfc346390caa633a868130fd8c9816ef5f732cd"
+EXPECTED_MD5 = "9c15c28b30ae86cc47837a8110d8e601"
+EXPECTED_SHA256 = "c353930105c39b75dac7fa7cfbfc346390caa633a868130fd8c9816ef5f732cd"
 HERE = Path(__file__).resolve().parent
 
 
@@ -69,7 +70,11 @@ def main() -> None:
             raise SystemExit(
                 f"OpenFOAM archive MD5 mismatch: expected {EXPECTED_MD5}, received {md5}"
             )
-        sha256 = hashlib.sha256(archive.read_bytes()).hexdigest()\n        if sha256 != EXPECTED_SHA256:\n            raise SystemExit(\n                f"OpenFOAM archive SHA-256 mismatch: expected {EXPECTED_SHA256}, received {sha256}"\n            )
+        sha256 = hashlib.sha256(archive.read_bytes()).hexdigest()
+        if sha256 != EXPECTED_SHA256:
+            raise SystemExit(
+                f"OpenFOAM archive SHA-256 mismatch: expected {EXPECTED_SHA256}, received {sha256}"
+            )
 
         extracted = tmpdir / "source"
         extracted.mkdir()

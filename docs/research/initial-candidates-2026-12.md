@@ -2,7 +2,7 @@
 
 ## Research scope
 
-This is desk research. It verifies selected public source repositories, license texts, documented purpose, and interface claims. It does not test installation, runtime behavior, numerical correctness, coupling, or scientific validity. The registry therefore keeps all three compatibility states at `not_assessed`.
+This is desk research. It verifies selected public source repositories, license texts, documented purpose, and interface claims. It does not test installation, runtime behavior, numerical correctness, coupling, or scientific validity. Each candidate has a linked `metadata_only` report because source metadata and license evidence were reviewed. No higher compatibility state is claimed.
 
 ## Cantera
 

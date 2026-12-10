@@ -300,6 +300,19 @@ def main() -> None:
     dt = 1e-6
     network.advance(dt)
     phase = reactor.phase
+    raw_mass_fractions = phase.Y.copy()
+    minimum_raw_mass_fraction = float(raw_mass_fractions.min())
+    if minimum_raw_mass_fraction < -1e-12:
+        raise RuntimeError(
+            "Cantera produced a materially negative species mass fraction: "
+            f"min={minimum_raw_mass_fraction}"
+        )
+    # Cantera's reactor integrator can leave trace species at tiny negative
+    # round-off values. Remove only values within the stated numerical floor,
+    # then re-normalize before exporting the state to OpenFOAM.
+    clipped_mass_fractions = raw_mass_fractions.clip(min=0.0)
+    clipped_mass_fractions /= clipped_mass_fractions.sum()
+    phase.Y = clipped_mass_fractions
     transport = ct.Solution("gri30.yaml", transport_model="mixture-averaged")
     transport.TPY = phase.T, phase.P, phase.Y
 
@@ -435,8 +448,14 @@ def main() -> None:
     if rho_error > 1e-8 or u_error > 1e-8:
         raise RuntimeError(f"Parity failed: rho={rho_error}, u={u_error}")
     mass_fraction_sum = float(sum(phase.Y))
-    if abs(mass_fraction_sum - 1.0) > 1e-10 or any(float(y) < 0 for y in phase.Y):
-        raise RuntimeError(f"Cantera mass fractions failed closure: sum={mass_fraction_sum}")
+    if (
+        abs(mass_fraction_sum - 1.0) > 1e-10
+        or min(float(y) for y in phase.Y) < 0.0
+    ):
+        raise RuntimeError(
+            "Cantera mass fractions failed closure: "
+            f"sum={mass_fraction_sum}, min={min(float(y) for y in phase.Y)}"
+        )
     flux_match = re.search(
         r"Corrected species diffusion flux check: max relative sum = ([^, ]+), "
         r"max provisional flux = ([^ ]+)",
@@ -471,6 +490,7 @@ def main() -> None:
             for i in range(gas.n_species)
         ),
         "mass_fraction_sum": mass_fraction_sum,
+        "minimum_raw_mass_fraction_before_roundoff_clip": minimum_raw_mass_fraction,
         "max_relative_density_error": rho_error,
         "max_relative_absolute_internal_energy_error": u_error,
         "max_relative_corrected_diffusion_flux_sum": flux_error,

@@ -173,6 +173,7 @@ def run_one_cell(request: dict) -> dict:
         "pressure": [float(phase.P)],
         "density": [float(phase.density)],
         "absolute_enthalpy": [float(phase.enthalpy_mass)],
+        "internal_energy": [float(phase.int_energy_mass)],
         "cp_mass": [float(transport_gas.cp_mass)],
         "mass_fractions": [y],
         "viscosity": [float(transport_gas.viscosity)],
@@ -209,7 +210,7 @@ def _element_inventory(phase: ct.ThermoPhase) -> dict[str, float]:
 def validate_response(request: dict, response: dict) -> None:
     required = {
         "contract_version", "run_id", "mesh_id", "step_id", "time_end",
-        "cell_ids", "temperature", "pressure", "density", "absolute_enthalpy", "cp_mass", "mass_fractions",
+        "cell_ids", "temperature", "pressure", "density", "absolute_enthalpy", "internal_energy", "cp_mass", "mass_fractions",
         "viscosity", "thermal_conductivity",
         "mass_diffusion_coefficients_mass", "integrator_status", "mechanism_id",
     }
@@ -223,7 +224,7 @@ def validate_response(request: dict, response: dict) -> None:
     if not _finite_number(response["time_end"]) or abs(response["time_end"] - expected_end) > 1e-12:
         raise ValueError("response time_end does not match request interval")
     for field in (
-        "temperature", "pressure", "density", "absolute_enthalpy", "cp_mass", "mass_fractions", "viscosity",
+        "temperature", "pressure", "density", "absolute_enthalpy", "internal_energy", "cp_mass", "mass_fractions", "viscosity",
         "thermal_conductivity", "mass_diffusion_coefficients_mass", "integrator_status",
     ):
         if len(response[field]) != len(request["cell_ids"]):

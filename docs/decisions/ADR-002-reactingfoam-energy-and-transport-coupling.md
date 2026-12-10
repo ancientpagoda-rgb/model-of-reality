@@ -1,6 +1,6 @@
-# ADR-002 — Energy and transport mapping for the Cantera–reactingFoam coupling
+# ADR-002 — Energy and transport mapping for the Cantera–reactingFoam coupling\n\n> **Superseded:** Source review found that OpenCFD v2412 `reactingFoam` uses `psiReactionThermo`, while `absoluteEnthalpy` is registered in `psiuReactionThermo`. See [ADR-003](ADR-003-reactingfoam-thermo-mapping.md) for the corrected implementation.
 
-**Status:** Accepted for Experiment 001; OpenFOAM runtime verification pending.  
+**Status:** Superseded by ADR-003. Do not implement the absoluteEnthalpy selection in this ADR.  
 **Date:** 2026-12-10  
 **Supersedes:** The energy-variable selection in ADR-001 only. ADR-001 solver selection remains in force.
 

@@ -1,7 +1,7 @@
 {
   "contract_version": "1.0.0",
   "experiment_id": "001-methane-air-premixed-flame",
-  "status": "cantera_reference_solved_one_cell_pass_openfoam_pending",
+  "status": "cantera_reference_python_tests_and_openfoam_compile_passed_runtime_pending",
   "physical_case": {
     "geometry": "one-dimensional planar channel",
     "domain_length_m": 0.03,
@@ -43,15 +43,16 @@
       "edition": "OpenCFD",
       "version": "v2412",
       "role": "finite-volume compressible flow and transport",
-      "solver": "reactingFoam",
-      "solver_selection_status": "selected_unverified",
+      "solver": "canteraReactingFoam",
+      "solver_selection_status": "selected_compiled_runtime_pending",
       "internal_chemistry": "disabled_or_bypassed; Cantera owns chemistry for each operator-split interval",
       "decision_record": "docs/decisions/ADR-001-openfoam-solver-experiment-001.md",
-      "compatibility_note": "Source-level energy equation review, laminar configuration, chemistry bypass, compilation, and runtime tests remain pending.",
+      "compatibility_note": "OpenCFD v2412 reactingFoam source is copied and patched by the Experiment 001 overlay. OpenFOAM compilation, thermo runtime parity, diffusion runtime tests and flow validation remain pending.",
       "source_archive": "OpenFOAM-v2412.tgz",
       "source_archive_url": "https://dl.openfoam.com/source/v2412/OpenFOAM-v2412.tgz",
       "source_archive_published_md5": "9c15c28b30ae86cc47837a8110d8e601",
-      "source_archive_sha256": "pending_download"
+      "source_archive_sha256": "c353930105c39b75dac7fa7cfbfc346390caa633a868130fd8c9816ef5f732cd",
+      "stock_solver": "reactingFoam"
     },
     "helics": {
       "version": "3.7.1",
@@ -70,7 +71,7 @@
     "species_basis": "mass fractions",
     "numeric_format": "IEEE-754 binary64",
     "unit_system": "SI",
-    "energy_conversion": "Use OpenFOAM absoluteEnthalpy and map Cantera phase.enthalpy_mass to thermo.he(). The Cantera cell reactor still conserves internal energy during chemistry. Generate OpenFOAM species JANAF/NASA7 data from the same pinned gri30.yaml mechanism. Return cp_mass so the energy diffusion coefficient can be computed as thermal_conductivity/cp_mass. Verify enthalpy and Cp parity at representative temperatures and compositions. Disable/bypass OpenFOAM reaction->R(Yi) and Qdot for the Cantera-owned chemistry interval."
+    "energy_conversion": "OpenCFD v2412 reactingFoam uses psiReactionThermo and does not register absoluteEnthalpy in that thermo family. Use supported sensibleEnthalpy. Cantera returns T, p, rho, Y, and absolute internal energy. OpenFOAM sets T/p/Y, calls thermo.correct(), and verifies rho from the equation of state plus u_abs = sum_k(Y_k*Ha_k) - p/rho using composition.Ha(). Do not assign Cantera absolute_enthalpy to thermo.he()."
   },
   "fields": {
     "openfoam_to_cantera": [
@@ -142,6 +143,10 @@
       ],
       [
         "absolute_enthalpy",
+        "J/kg"
+      ],
+      [
+        "internal_energy",
         "J/kg"
       ],
       [
@@ -252,14 +257,14 @@
     "one_cell_tests": "tests/experiment001/test_one_cell_exchange.py",
     "requirements": "requirements-experiment001.txt",
     "workflow": ".github/workflows/experiment-001.yml",
-    "adapter_status": "cantera_side_batch_adapter_implemented_openfoam_side_adapter_not_started",
+    "adapter_status": "cantera_side_batch_adapter_implemented_openfoam_solver_compiled_file_exchange_runtime_pending",
     "gating_rule": "Do not write the OpenFOAM adapter until the Cantera reference and one-cell exchange/conservation tests pass, and the OpenCFD v2412 energy formulation and extension point are verified.",
     "reference_result": "experiments/001-methane-air-premixed-flame/results/2026-12-10-cantera-baseline.md",
     "one_cell_test_status": "passed_7_experiment_tests_including_two_cell_batch_adapter_and_NASA7_export_parity",
     "reference_status": "solved_grid_and_domain_convergence_pending",
     "ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612192163",
     "general_ci_status": "passed_25_tests_registry_validation_passed",
-    "energy_mapping_status": "nasa7_exporter_and_cantera_polynomial_parity_tests_passed_openfoam_runtime_parity_pending",
+    "energy_mapping_status": "psiReactionThermo_sensibleEnthalpy_overlay_compiled_runtime_density_and_internal_energy_parity_pending",
     "cantera_adapter": "experiments/001-methane-air-premixed-flame/cantera_adapter.py",
     "cantera_worker": "experiments/001-methane-air-premixed-flame/cantera_worker.py",
     "adapter_tests": "tests/experiment001/test_cantera_adapter.py",
@@ -267,6 +272,15 @@
     "openfoam_thermo_exporter": "experiments/001-methane-air-premixed-flame/generate_openfoam_thermo.py",
     "openfoam_thermo_export_tests": "tests/experiment001/test_openfoam_thermo_export.py",
     "generated_openfoam_thermo_artifact": "workflow artifact from run 48613903014: artifacts/experiment-001-reference/gri30-species-thermo.inc",
-    "implementation_gate": "Cantera reference, one-cell exchange, batch adapter, and NASA7 coefficient parity tests pass. OpenFOAM-side adapter may now proceed, but must first pass OpenFOAM runtime enthalpy/Cp parity, chemistry-source bypass, and corrected species-diffusion flux tests."
+    "implementation_gate": "Cantera reference and Python exchange tests pass; canteraReactingFoam compiles against the pinned OpenCFD v2412 source. Next gate is a one-cell OpenFOAM runtime state update and corrected species diffusion test. Do not start spatial flame integration until those tests pass.",
+    "openfoam_solver_overlay": "experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam",
+    "openfoam_solver_builder": "experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/build.sh",
+    "openfoam_solver_status": "compiled_against_pinned_openfoam_v2412_runtime_pending",
+    "thermo_mapping_decision": "ADR-003: psiReactionThermo sensibleEnthalpy; T/p/Y update; density and absolute internal-energy parity checks",
+    "species_diffusion": "Cantera mix_diff_coeffs_mass; implicit diagonal Fickian operator plus explicit mass-average correction; all species including inert in face-flux sum; 1-D orthogonal mesh only",
+    "species_diffusion_tests": "tests/experiment001/test_mixture_averaged_flux.py",
+    "openfoam_overlay_tests": "tests/experiment001/test_openfoam_overlay_contract.py",
+    "openfoam_compile_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48616803636",
+    "openfoam_source_sha256": "c353930105c39b75dac7fa7cfbfc346390caa633a868130fd8c9816ef5f732cd"
   }
 }

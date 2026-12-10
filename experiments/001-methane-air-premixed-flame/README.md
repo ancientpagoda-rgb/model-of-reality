@@ -1,6 +1,6 @@
 # Experiment 001 — Stoichiometric methane–air premixed flame
 
-**Status:** OpenCFD solver selected; Cantera reference solved; one-cell and batch Cantera adapter tests passed. Grid/domain convergence, OpenFOAM energy/thermo parity, HELICS integration, and OpenFOAM-side adapter remain pending.  
+**Status:** Cantera reference and Python exchange tests pass; the custom OpenCFD v2412 `canteraReactingFoam` solver compiles. OpenFOAM runtime state parity, one-cell diffusion, HELICS integration, and spatial validation remain pending.  
 **Purpose:** Define a narrow, reproducible test of spatial flow, detailed chemistry, transport, time coordination, and conservation before implementation.
 
 ## 1. Decision and scope
@@ -10,16 +10,16 @@ Use a one-dimensional, planar, laminar, adiabatic, premixed methane–air flame 
 The software roles are:
 
 - **Cantera 3.2.0:** detailed gas chemistry, thermodynamics, mixture-averaged transport properties, and independent 1-D flame reference.
-- **OpenCFD OpenFOAM v2412 `reactingFoam`:** selected finite-volume flow and transport base for this experiment. This is a different project and release line from OpenFOAM Foundation v14.
+- **OpenCFD OpenFOAM v2412 `canteraReactingFoam`:** custom finite-volume flow and transport solver built from the pinned `reactingFoam` source. This is a different project and release line from OpenFOAM Foundation v14.
 - **HELICS 3.7.1:** time coordination and message transport between the simulator processes.
 
 The solver selection is recorded in [ADR-001](../../../docs/decisions/ADR-001-openfoam-solver-experiment-001.md). OpenCFD documents v2412 `reactingFoam` as a solver for combustion with chemical reactions and provides a compressible species-field formulation. Foundation v14 `XiFluid` is not selected because it is a premixed/partially-premixed RANS flame-progress model, not the detailed laminar GRI-Mech formulation required here.
 
 **Coupling rule:** Cantera owns chemical kinetics in this experiment. OpenFOAM's internal chemistry integration and combustion source terms must be disabled or bypassed for the same coupling interval. Do not run two chemistry systems or add a second chemical heat-release source.
 
-**Energy and transport rule:** The cell reactor conserves internal energy, then returns its final absolute enthalpy and Cp. Configure OpenFOAM `absoluteEnthalpy` and use matching GRI-Mech NASA7 species data. Cantera absolute enthalpy maps to `thermo.he()`. Use Cantera conductivity and Cp for enthalpy diffusion. Replace stock reactingFoam species diffusion with species-specific mixture-averaged mass fluxes and a zero-sum correction. ADR-002 records this mapping. The OpenFOAM-side adapter must test enthalpy/Cp parity and flux closure before a coupled run.
+**Energy and transport rule:** OpenCFD v2412 `reactingFoam` uses `psiReactionThermo`; its `absoluteEnthalpy` mapping is not registered in that family. Use its supported `sensibleEnthalpy` formulation. Cantera supplies T, p, Y and absolute internal energy. OpenFOAM recalculates sensible enthalpy from T/Y, then checks density and absolute internal-energy parity using species absolute enthalpies. Use Cantera conductivity/Cp for energy diffusion and corrected mass-based mixture-averaged species fluxes. ADR-003 records the source-verified mapping.
 
-The selection pins the official OpenCFD v2412 source archive and `reactingFoam`, not a proven integration. The official release archive MD5 is `9c15c28b30ae86cc47837a8110d8e601`; record SHA-256 after download. Compilation, laminar operation with internal chemistry disabled, absolute-enthalpy/Cp parity, species-diffusion replacement, and runtime exchange remain unverified.
+The selection pins the official OpenCFD v2412 source archive and `reactingFoam`. Its release MD5 is `9c15c28b30ae86cc47837a8110d8e601`; the measured SHA-256 is `c353930105c39b75dac7fa7cfbfc346390caa633a868130fd8c9816ef5f732cd`. The custom `canteraReactingFoam` overlay now compiles in CI. Runtime state parity, one-cell diffusion, and exchange remain unverified.
 
 ### In scope
 
@@ -270,7 +270,7 @@ Do not assign `coupling_verified` until the specific OpenFOAM–Cantera–HELICS
 
 No adapter code should be written until steps 1–6 are specified and the OpenFOAM solver/energy formulation is confirmed.
 
-## 11. Implementation files\n\n- Solver decision: [ADR-001](../../../docs/decisions/ADR-001-openfoam-solver-experiment-001.md)\n- Energy and transport mapping: [ADR-002](../../../docs/decisions/ADR-002-reactingfoam-energy-and-transport-coupling.md)\n- Standalone reference: `cantera_reference.py`\n- Exchange contract validator: `exchange.py`\n- Cantera batch adapter: `cantera_adapter.py`\n- NASA7-to-OpenFOAM thermodynamics exporter: `generate_openfoam_thermo.py`\n- NASA7 export tests: `tests/experiment001/test_openfoam_thermo_export.py`\n- JSON worker process: `cantera_worker.py` (one request/response; no HELICS transport yet)\n- One-cell tests: `tests/experiment001/test_one_cell_exchange.py`\n- Batch adapter tests: `tests/experiment001/test_cantera_adapter.py`\n- CI workflow: `.github/workflows/experiment-001.yml`
+## 11. Implementation files\n\n- Solver decision: [ADR-001](../../../docs/decisions/ADR-001-openfoam-solver-experiment-001.md)\n- Initial energy mapping (superseded): [ADR-002](../../../docs/decisions/ADR-002-reactingfoam-energy-and-transport-coupling.md)\n- Corrected v2412 thermodynamic mapping: [ADR-003](../../../docs/decisions/ADR-003-reactingfoam-thermo-mapping.md)\n- Solver overlay: [canteraReactingFoam](openfoam/canteraReactingFoam/README.md)\n- Standalone reference: `cantera_reference.py`\n- Exchange contract validator: `exchange.py`\n- Cantera batch adapter: `cantera_adapter.py`\n- NASA7-to-OpenFOAM thermodynamics exporter: `generate_openfoam_thermo.py`\n- NASA7 export tests: `tests/experiment001/test_openfoam_thermo_export.py`\n- JSON worker process: `cantera_worker.py` (one request/response; no HELICS transport yet)\n- One-cell tests: `tests/experiment001/test_one_cell_exchange.py`\n- Batch adapter tests: `tests/experiment001/test_cantera_adapter.py`\n- CI workflow: `.github/workflows/experiment-001.yml`
 - Baseline result: [2026-12-10 Cantera baseline](results/2026-12-10-cantera-baseline.md)\n\n## 12. Primary sources
 
 - Cantera 3.2.0 freely propagating methane–air flame example: https://cantera.org/stable/examples/python/onedim/flame_initial_guess.html

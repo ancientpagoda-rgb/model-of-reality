@@ -1,0 +1,110 @@
+name: Experiment 001 OpenFOAM v2412 solver build
+
+on:
+  push:
+    paths:
+      - "experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/**"
+      - ".github/workflows/openfoam-cantera-build.yml"
+  pull_request:
+    paths:
+      - "experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/**"
+      - ".github/workflows/openfoam-cantera-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build-v2412:
+    runs-on: ubuntu-latest
+    container:
+      image: opencfd/openfoam-default:2412
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate OpenCFD v2412 environment
+        shell: bash
+        run: |
+          bashrc="$(find /usr /opt -type f -path '*/etc/bashrc' 2>/dev/null | grep -E 'openfoam2412|OpenFOAM-v2412' | head -n 1)"
+          if [[ -z "$bashrc" ]]; then
+            echo "Could not find the OpenCFD v2412 etc/bashrc" >&2
+            find /usr /opt -type f -path '*/etc/bashrc' 2>/dev/null | head -n 30
+            exit 2
+          fi
+          echo "OPENFOAM_BASHRC=$bashrc" >> "$GITHUB_ENV"
+          echo "Using $bashrc"
+      - name: Install Python for the source preparation script
+        shell: bash
+        run: |
+          if ! command -v python3 >/dev/null 2>&1; then
+            apt-get update
+            apt-get install -y python3 python3-pip
+          fi
+      - name: Build custom solver from pinned v2412 source
+        id: build
+        shell: bash
+        run: |
+          set +e
+          source "$OPENFOAM_BASHRC"
+          source_status=$?
+          set -e
+          test "$source_status" -eq 0
+          test "$WM_PROJECT_VERSION" = "v2412" -o "$WM_PROJECT_VERSION" = "2412"
+          bash experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/patch_thermodynamic_constant.sh
+          bash experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/build.sh
+          solver_dir="$WM_PROJECT_USER_DIR/applications/solvers/canteraReactingFoam"
+          test -f "$solver_dir/reactingFoam.C"
+          test -f "$WM_PROJECT_USER_DIR/applications/bin/canteraReactingFoam" || command -v canteraReactingFoam
+      - name: Install Cantera for the one-cell runtime case
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --break-system-packages "cantera==3.2.0"
+      - name: Run one-cell Cantera/OpenFOAM state-parity case
+        shell: bash
+        run: |
+          set +e
+          set +u
+          source "$OPENFOAM_BASHRC"
+          source_status=$?
+          set -e
+          set -u
+          test "$source_status" -eq 0
+          tutorial_root="$FOAM_TUTORIALS/combustion/reactingFoam/laminar"
+          test -d "$tutorial_root"
+          python3 experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/run_onecell_case.py \
+            --tutorial-root "$tutorial_root" \
+            --case "$GITHUB_WORKSPACE/artifacts/experiment-001-onecell/case" \
+            --report "$GITHUB_WORKSPACE/artifacts/experiment-001-onecell/report.json"
+      - name: Upload one-cell runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: experiment-001-openfoam-onecell-runtime
+          path: artifacts/experiment-001-onecell/
+          if-no-files-found: error
+      - name: Audit generated solver chemistry and state-update path
+        if: always() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          set +e
+          set +u
+          source "$OPENFOAM_BASHRC"
+          source_status=$?
+          set -e
+          set -u
+          test "$source_status" -eq 0
+          solver_dir="$WM_PROJECT_USER_DIR/applications/solvers/canteraReactingFoam"
+          ! grep -Eq 'CombustionModel|Qdot' "$solver_dir/createFields.H"
+          ! grep -Eq 'reaction->R|reaction->Qdot|Qdot' "$solver_dir/YEqn.H" "$solver_dir/EEqn.H" "$solver_dir/setRDeltaT.H"
+          python3 - "$solver_dir/reactingFoam.C" <<'PY'
+          from pathlib import Path
+          import sys
+
+          source = Path(sys.argv[1]).read_text()
+          include = '#include "CanteraStateUpdate.H"'
+          marker = "rho = thermo.rho();"
+          assert source.count(include) == 1, "state updater must be included exactly once"
+          assert source.count(marker) == 1, "unexpected density refresh structure"
+          assert source.index(include) < source.index(marker), "state update must precede density refresh"
+          assert source.index("while (pimple.loop())") < source.index(include), "state update must follow PIMPLE loop entry"
+          assert source.index("runTime.write()") > source.index(include), "state update must precede field write"
+          print("Generated solver source audit passed")
+          PY

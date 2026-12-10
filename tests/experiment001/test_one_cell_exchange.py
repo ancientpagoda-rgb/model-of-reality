@@ -23,6 +23,7 @@ def test_one_cell_exchange_and_conservation():
 
     assert response["integrator_status"] == ["success"]
     assert math.isfinite(response["absolute_enthalpy"][0])
+    assert math.isfinite(response["internal_energy"][0])
     assert response["cp_mass"][0] > 0
     assert response["cell_ids"] == [0]
     assert response["time_end"] == pytest.approx(1e-5)

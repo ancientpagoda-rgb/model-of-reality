@@ -10,6 +10,7 @@ Run inside an initialized OpenCFD v2412 shell:
 
 ```bash
 source /path/to/OpenFOAM-v2412/etc/bashrc
+bash experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/patch_thermodynamic_constant.sh
 bash experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/build.sh
 ```
 
@@ -20,6 +21,18 @@ overlay, and runs `wmake`.
 
 The script refuses to patch an unexpected source layout. It does not modify
 the downloaded source tree or the stock `reactingFoam` application.
+
+## Cantera gas-constant compatibility patch
+
+OpenCFD v2412 initializes `thermodynamic::RR` as a static scalar from its
+default universal gas constant. A case-level `DimensionedConstants` override
+does not update this cached scalar. The patch script changes the exact pinned
+v2412 source line to Cantera's value (8314.46261815324 J/(kmol K)) and rebuilds
+`libOpenFOAM`.
+
+This modifies the OpenFOAM installation used by the current environment.
+The script checks the v2412 version and expected source line before it writes.
+Do not run it against another OpenFOAM release.
 
 ## Required OpenFOAM fields
 

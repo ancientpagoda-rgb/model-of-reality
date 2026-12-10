@@ -126,6 +126,30 @@ forAll(rho, celli)
 reduce(maxRhoRelError, maxOp<scalar>());
 reduce(maxURelError, maxOp<scalar>());
 
+if (mesh.nCells())
+{
+    scalar sampleHAbs = 0;
+    scalar sampleYSum = 0;
+    forAll(Y, i)
+    {
+        sampleYSum += Y[i][0];
+        sampleHAbs +=
+            Y[i][0]*composition.Ha(i, p[0], thermo.T()[0]);
+    }
+
+    const scalar sampleUFoam = sampleHAbs - p[0]/rho[0];
+
+    Info<< "Cantera/OpenFOAM diagnostic: T_FOAM=" << thermo.T()[0]
+        << " T_Cantera=" << canteraT[0]
+        << " p_FOAM=" << p[0]
+        << " p_Cantera=" << canteraP[0]
+        << " rho_FOAM=" << rho[0]
+        << " rho_Cantera=" << canteraRho[0]
+        << " u_FOAM=" << sampleUFoam
+        << " u_Cantera=" << canteraInternalEnergy[0]
+        << " sumY=" << sampleYSum << nl;
+}
+
 Info<< "Cantera state check: max relative density error = "
     << maxRhoRelError << ", max relative absolute internal-energy error = "
     << maxURelError << nl;

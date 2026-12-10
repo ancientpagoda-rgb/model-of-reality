@@ -1,0 +1,39 @@
+name: Experiment 001 OpenFOAM v2412 solver build
+
+on:
+  push:
+    paths:
+      - "experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/**"
+      - ".github/workflows/openfoam-cantera-build.yml"
+  pull_request:
+    paths:
+      - "experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/**"
+      - ".github/workflows/openfoam-cantera-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build-v2412:
+    runs-on: ubuntu-latest
+    container:
+      image: opencfd/openfoam-default:2412
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate OpenCFD v2412 environment
+        shell: bash
+        run: |
+          bashrc="$(find /usr /opt -type f -path '*/etc/bashrc' 2>/dev/null | grep -E 'openfoam2412|OpenFOAM-v2412' | head -n 1)"
+          if [[ -z "$bashrc" ]]; then
+            echo "Could not find the OpenCFD v2412 etc/bashrc" >&2
+            find /usr /opt -type f -path '*/etc/bashrc' 2>/dev/null | head -n 30
+            exit 2
+          fi
+          echo "OPENFOAM_BASHRC=$bashrc" >> "$GITHUB_ENV"
+          echo "Using $bashrc"
+      - name: Build custom solver from pinned v2412 source
+        shell: bash
+        run: |
+          source "$OPENFOAM_BASHRC"
+          test "$WM_PROJECT_VERSION" = "v2412" -o "$WM_PROJECT_VERSION" = "2412"
+          bash experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/build.sh
+          test -x "$WM_PROJECT_USER_DIR/applications/bin/canteraReactingFoam" || command -v canteraReactingFoam

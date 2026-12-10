@@ -19,8 +19,8 @@ GATES = {
     "metadata_only": {"metadata"},
     "installable": {"metadata", "license", "installation"},
     "interface_verified": {"metadata", "license", "installation", "interface"},
-    "data_exchange_verified": {"metadata", "license", "installation", "interface", "schema", "units", "time", "exchange"},
-    "coupling_verified": {"metadata", "license", "installation", "interface", "schema", "units", "time", "exchange", "coupling"},
+    "data_exchange_verified": {"metadata", "license", "installation", "interface", "schema", "units", "coordinates", "time", "serialization", "transport", "exchange"},
+    "coupling_verified": {"metadata", "license", "installation", "interface", "schema", "units", "coordinates", "time", "serialization", "transport", "exchange", "coupling"},
     "scientifically_validated": {"metadata", "license", "installation", "interface", "schema", "units", "time", "exchange", "coupling", "reproducibility", "invariant", "benchmark"},
 }
 BLOCKING_CATEGORIES = {"license", "installation", "platform", "interface", "schema", "units", "coordinates", "time", "transport", "exchange", "coupling"}
@@ -119,7 +119,12 @@ def derive_status(report: dict[str, Any]) -> str:
     if any(c["status"] in {"failed", "blocked"} and c["category"] in BLOCKING_CATEGORIES for c in checks):
         return "blocked"
     failed_categories = {c["category"] for c in checks if c["status"] in {"failed", "blocked"}}
-    passed = {c["category"] for c in checks if c["status"] == "passed"} - failed_categories
+    passed = {c["category"] for c in checks if c["status"] == "passed"}
+    explicitly_not_applicable = {
+        c["category"] for c in checks
+        if c["status"] == "not_applicable" and c.get("summary") and c.get("evidence")
+    }
+    passed = (passed | explicitly_not_applicable) - failed_categories
     result = "not_assessed"
     for status, required in GATES.items():
         if required <= passed:

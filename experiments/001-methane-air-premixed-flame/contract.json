@@ -255,17 +255,18 @@
     "adapter_status": "cantera_side_batch_adapter_implemented_openfoam_side_adapter_not_started",
     "gating_rule": "Do not write the OpenFOAM adapter until the Cantera reference and one-cell exchange/conservation tests pass, and the OpenCFD v2412 energy formulation and extension point are verified.",
     "reference_result": "experiments/001-methane-air-premixed-flame/results/2026-12-10-cantera-baseline.md",
-    "one_cell_test_status": "passed_5_tests_including_two_cell_batch_adapter",
+    "one_cell_test_status": "passed_7_experiment_tests_including_two_cell_batch_adapter_and_NASA7_export_parity",
     "reference_status": "solved_grid_and_domain_convergence_pending",
     "ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612192163",
-    "general_ci_status": "passed_23_tests_registry_validation_passed",
+    "general_ci_status": "passed_25_tests_registry_validation_passed",
     "energy_mapping_status": "nasa7_exporter_and_cantera_polynomial_parity_tests_passed_openfoam_runtime_parity_pending",
     "cantera_adapter": "experiments/001-methane-air-premixed-flame/cantera_adapter.py",
     "cantera_worker": "experiments/001-methane-air-premixed-flame/cantera_worker.py",
     "adapter_tests": "tests/experiment001/test_cantera_adapter.py",
-    "latest_cantera_ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612922113",
+    "latest_cantera_ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48613903014",
     "openfoam_thermo_exporter": "experiments/001-methane-air-premixed-flame/generate_openfoam_thermo.py",
     "openfoam_thermo_export_tests": "tests/experiment001/test_openfoam_thermo_export.py",
-    "generated_openfoam_thermo_artifact": "artifacts/experiment-001-reference/gri30-species-thermo.inc"
+    "generated_openfoam_thermo_artifact": "workflow artifact from run 48613903014: artifacts/experiment-001-reference/gri30-species-thermo.inc",
+    "implementation_gate": "Cantera reference, one-cell exchange, batch adapter, and NASA7 coefficient parity tests pass. OpenFOAM-side adapter may now proceed, but must first pass OpenFOAM runtime enthalpy/Cp parity, chemistry-source bypass, and corrected species-diffusion flux tests."
   }
 }

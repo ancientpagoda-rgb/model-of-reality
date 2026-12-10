@@ -1,0 +1,39 @@
+name: Experiment 001 Cantera reference and exchange contract
+
+on:
+  push:
+    paths:
+      - "experiments/001-methane-air-premixed-flame/**"
+      - "tests/experiment001/**"
+      - "requirements-experiment001.txt"
+      - ".github/workflows/experiment-001.yml"
+  pull_request:
+    paths:
+      - "experiments/001-methane-air-premixed-flame/**"
+      - "tests/experiment001/**"
+      - "requirements-experiment001.txt"
+      - ".github/workflows/experiment-001.yml"
+  workflow_dispatch:
+
+jobs:
+  cantera-reference-and-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install pinned Cantera and test tools
+        run: python -m pip install -r requirements-experiment001.txt
+      - name: Run exchange contract and one-cell chemistry tests
+        run: python -m pytest -q tests/experiment001
+      - name: Run standalone Cantera 1-D reference
+        run: python experiments/001-methane-air-premixed-flame/cantera_reference.py --output-dir artifacts/experiment-001-reference
+      - name: Upload reference artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: experiment-001-cantera-reference
+          path: artifacts/experiment-001-reference/
+          if-no-files-found: error

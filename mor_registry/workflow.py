@@ -68,6 +68,9 @@ def create_report(model_id: str, model_version: str | None, os_name: str,
     record_path = RECORDS / f"{model_id}.json"
     if not record_path.exists():
         raise FileNotFoundError(f"No registry record exists for '{model_id}'.")
+    model_record = _read(record_path)
+    if model_version is None:
+        model_version = model_record.get("version")
     if not os_name.strip() or not architecture.strip():
         raise ValueError("OS and architecture must be recorded; do not leave the environment ambiguous.")
     report_id = safe_id(f"{model_id}-{date.today().isoformat()}")

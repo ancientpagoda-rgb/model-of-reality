@@ -39,3 +39,5 @@ def test_builder_pins_and_verifies_the_openfoam_archive():
     assert "Creating reaction model" in source
     assert "volScalarField\\s+Qdot" in source
     assert "reaction_count != 1 or qdot_count != 1" in source
+    assert "setRDeltaT.H" in source
+    assert "rdelta_count != 1" in source

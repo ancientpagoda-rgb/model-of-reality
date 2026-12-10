@@ -354,9 +354,22 @@ def main() -> None:
         foam_vector("U", "[0 1 -1 0 0 0 0]", "(0 0 0)", patches, location="0"),
         encoding="utf-8",
     )
-    for name, y in zip(gas.species_names, initial_y):
+    # Give CH4 and inert N2 equal-and-opposite inlet perturbations. This
+    # creates a nonzero face diffusion flux while keeping sum(Y)=1 at inlet.
+    ch4_i = gas.species_index("CH4")
+    n2_i = gas.species_index("N2")
+    inlet_delta = min(1e-4, 0.1*float(initial_y[n2_i]))
+    for i, (name, y) in enumerate(zip(gas.species_names, initial_y)):
+        fixed = {}
+        if i == ch4_i:
+            fixed["inlet"] = float(y) + inlet_delta
+        elif i == n2_i:
+            fixed["inlet"] = float(y) - inlet_delta
         (zero / name).write_text(
-            foam_scalar(name, "[0 0 0 0 0 0 0]", float(y), patches, location="0"),
+            foam_scalar(
+                name, "[0 0 0 0 0 0 0]", float(y), patches,
+                location="0", fixed_values=fixed,
+            ),
             encoding="utf-8",
         )
 
@@ -408,8 +421,19 @@ def main() -> None:
     mass_fraction_sum = float(sum(phase.Y))
     if abs(mass_fraction_sum - 1.0) > 1e-10 or any(float(y) < 0 for y in phase.Y):
         raise RuntimeError(f"Cantera mass fractions failed closure: sum={mass_fraction_sum}")
-    if "Corrected species diffusion flux check:" not in output:
-        raise RuntimeError("Solver did not execute the face-flux closure check")
+    flux_match = re.search(
+        r"Corrected species diffusion flux check: max relative sum = ([^, ]+), "
+        r"max provisional flux = ([^ ]+)",
+        output,
+    )
+    if not flux_match:
+        raise RuntimeError("Solver did not report the face-flux closure metrics")
+    flux_error, provisional_flux = map(float, flux_match.groups())
+    if flux_error > 1e-10 or provisional_flux <= 0:
+        raise RuntimeError(
+            f"Nontrivial face-flux closure failed: relative sum={flux_error}, "
+            f"provisional flux={provisional_flux}"
+        )
     if "End" not in output:
         raise RuntimeError("Solver did not complete its time loop")
 
@@ -427,7 +451,7 @@ def main() -> None:
         "mass_fraction_sum": mass_fraction_sum,
         "max_relative_density_error": rho_error,
         "max_relative_absolute_internal_energy_error": u_error,
-        "species_diffusion_flux_check_executed": True,
+        "max_relative_corrected_diffusion_flux_sum": flux_error,\n        "max_provisional_diffusion_flux_kg_s": provisional_flux,
         "solver_completed": True,
         "log_file": str(log),
     }

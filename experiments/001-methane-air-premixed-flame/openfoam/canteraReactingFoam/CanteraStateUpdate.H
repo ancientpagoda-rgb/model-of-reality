@@ -150,6 +150,8 @@ if (mesh.nCells())
     const scalar Ru = 8314.46261815324;
     const scalar sampleWCantera =
         canteraRho[0]*Ru*canteraT[0]/canteraP[0];
+    tmp<volScalarField> tThermoW(thermo.W());
+    const volScalarField& thermoW = tThermoW();
     const scalar sampleRhoIdeal =
         p[0]*sampleWmix/(Ru*thermo.T()[0]);
     const scalar samplePsiFoam = thermo.psi()[0];
@@ -167,6 +169,7 @@ if (mesh.nCells())
         << " sumY=" << sampleYSum
         << " Wmix_FOAM=" << sampleWmix
         << " Wmix_Cantera=" << sampleWCantera
+        << " Wmix_thermo=" << thermoW[0]
         << " rho_ideal_from_FOAM_Y=" << sampleRhoIdeal
         << " psi_FOAM=" << samplePsiFoam
         << " psi_ideal=" << samplePsiIdeal

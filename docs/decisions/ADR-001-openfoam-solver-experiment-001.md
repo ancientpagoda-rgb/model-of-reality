@@ -1,0 +1,56 @@
+# ADR-001 — OpenFOAM solver selection for Experiment 001
+
+**Status:** Accepted for the experiment baseline; runtime compatibility remains unverified.  
+**Date:** 2026-12-10  
+**Scope:** Experiment 001 only. This does not select a project-wide OpenFOAM standard.
+
+## Decision
+
+Use **OpenCFD OpenFOAM v2412, solver `reactingFoam`** as the flow and transport base for the first methane–air reacting-flow integration experiment.
+
+Do not use OpenFOAM Foundation v14 `XiFluid` for this case.
+
+## Evidence
+
+- OpenCFD's v2412 combustion-solver reference lists `reactingFoam` as a combustion solver for chemical reactions and separately lists `chemFoam` as a single-cell chemistry comparison solver.
+- The OpenCFD reactingFoam documentation describes a transient, compressible solver with pressure, velocity, temperature, and species fields, and identifies chemistry and combustion configuration.
+- Foundation v14 release notes identify a rewritten `XiFluid` combustion solver. Its documented purpose is compressible premixed/partially-premixed RANS combustion. That model is not the laminar, detailed, species-resolved GRI-Mech flow solver required by this experiment.
+
+## Configuration intent
+
+- Set the turbulence model to laminar.
+- Use the OpenCFD v2412 `reactingFoam` pressure-based compressible flow framework.
+- Cantera 3.2.0 owns chemical kinetics through one adiabatic, constant-volume ideal-gas reactor per finite-volume cell.
+- Disable or bypass OpenFOAM's internal chemistry integration and combustion source terms. Do not run OpenFOAM chemistry and Cantera chemistry for the same interval.
+- Preserve one consistent energy convention. Cantera's constant-volume chemistry update conserves internal energy. Before implementing the flow-side exchange, inspect the exact v2412 `reactingFoam` energy equation and thermodynamics package. Define and test the conversion between Cantera internal energy and the OpenFOAM energy variable. Do not assume the OpenFOAM variable is internal energy.
+- Use the exact OpenCFD v2412 source tree and build environment. Do not mix Foundation headers, libraries, solver names, or tutorials with this build.
+
+## Why this choice
+
+The experiment needs a compressible, multi-species finite-volume flow framework. The OpenCFD v2412 `reactingFoam` code line is a closer existing foundation than Foundation v14 `XiFluid`. It reduces the amount of flow-solver code that must be created. A custom extension will still be needed for the external Cantera operator split and validated exchange contract.
+
+## Alternatives considered
+
+1. **Foundation v14 `XiFluid`: rejected.** Its premixed/partially-premixed RANS flame-progress formulation does not meet the detailed laminar species-chemistry requirement.
+2. **Custom Foundation v14 solver:** technically possible, but it requires more new solver work before the first integration test.
+3. **OpenCFD v2412 `reactingFoam`: selected.** It supplies a closer compressible, reacting, species-field solver structure. Its exact chemistry bypass and energy coupling points still require source-level review and a clean build test.
+
+## Verification still required
+
+This decision selects the source line and solver name. It does **not** claim that the external Cantera coupling already works.
+
+Before writing the adapter:
+1. Pin the exact OpenCFD v2412 source revision and build dependencies.
+2. Inspect `reactingFoam` species and energy equations in that revision.
+3. Confirm a laminar case runs with built-in chemistry disabled.
+4. Confirm the selected thermodynamics package and energy variable.
+5. Prove a Cantera chemistry state can be applied without double-counting reaction energy or violating mass/element balances.
+
+If these checks fail, create a new ADR before changing the solver choice.
+
+## Sources
+
+- OpenCFD OpenFOAM v2412 combustion solver reference: https://api.openfoam.com/2412/group__grpCombustionSolvers.html
+- OpenCFD OpenFOAM v2212 reactingFoam solver overview (supporting solver role and fields): https://doc.openfoam.com/2212/tools/processing/solvers/rtm/combustion/reactingFoam/
+- OpenFOAM Foundation v14 release notes: https://openfoam.org/version/14/
+- OpenFOAM Foundation v14 XiFluid source guide: https://cpp.openfoam.org/v14/classFoam_1_1solvers_1_1XiFluid.html

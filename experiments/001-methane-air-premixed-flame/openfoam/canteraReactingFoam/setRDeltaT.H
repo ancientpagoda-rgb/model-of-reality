@@ -24,7 +24,7 @@
 
     // Flow Courant time scale only.
     rDeltaT.ref() =
-        fvc::surfaceSum(mag(phi))()
+        fvc::surfaceSum(mag(phi))()()
        /((2*maxCo)*mesh.V()*rho());
 
     rDeltaT.max(1/maxDeltaT);

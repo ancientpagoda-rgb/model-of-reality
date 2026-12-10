@@ -1,0 +1,220 @@
+{
+  "contract_version": "1.0.0",
+  "experiment_id": "001-methane-air-premixed-flame",
+  "status": "specification_only",
+  "physical_case": {
+    "geometry": "one-dimensional planar channel",
+    "domain_length_m": 0.03,
+    "cross_section_area_m2": 1,
+    "domain_length_is_provisional": true,
+    "fuel": "CH4",
+    "oxidizer_molar_ratio": {
+      "O2": 2,
+      "N2": 7.52
+    },
+    "fuel_molar_ratio": {
+      "CH4": 1
+    },
+    "equivalence_ratio": 1,
+    "unburned_temperature_K": 298,
+    "initial_pressure_Pa": 100000,
+    "mechanism": "GRI-Mech 3.0",
+    "mechanism_file": "gri30.yaml",
+    "transport_model": "mixture-averaged",
+    "flow_regime": "laminar low-Mach flame-fixed",
+    "thermal_boundary": "adiabatic",
+    "omitted_physics": [
+      "turbulence",
+      "radiation",
+      "soot",
+      "surface chemistry",
+      "gravity",
+      "charged species"
+    ]
+  },
+  "software": {
+    "cantera": {
+      "version": "3.2.0",
+      "role": "chemistry thermodynamics transport and independent 1-D flame reference"
+    },
+    "openfoam": {
+      "edition": "Foundation",
+      "version": "14",
+      "role": "finite-volume flow and transport",
+      "solver": "not yet confirmed from exact release source"
+    },
+    "helics": {
+      "version": "3.7.1",
+      "role": "co-simulation time coordination and message transport"
+    }
+  },
+  "coupling": {
+    "method": "sequential operator splitting",
+    "chemistry_reactor": "adiabatic constant-volume ideal-gas reactor per finite-volume cell",
+    "exchange_transport_properties": true,
+    "separate_reaction_heat_source": false,
+    "transport_flux": "mixture-averaged mass diffusion with zero-sum correction",
+    "spatial_mapping": "one-to-one cell IDs for live exchange; conservative finite-volume projection for reference profiles",
+    "time": "HELICS grants common coupling times; OpenFOAM subcycles internally to each grant",
+    "payload": "versioned JSON envelope over HELICS message endpoint",
+    "species_basis": "mass fractions",
+    "numeric_format": "IEEE-754 binary64",
+    "unit_system": "SI"
+  },
+  "fields": {
+    "openfoam_to_cantera": [
+      [
+        "time_start",
+        "s"
+      ],
+      [
+        "delta_t",
+        "s"
+      ],
+      [
+        "cell_ids",
+        "int64"
+      ],
+      [
+        "x_centres",
+        "m"
+      ],
+      [
+        "cell_volumes",
+        "m3"
+      ],
+      [
+        "density",
+        "kg/m3"
+      ],
+      [
+        "temperature",
+        "K"
+      ],
+      [
+        "pressure",
+        "Pa"
+      ],
+      [
+        "mass_fractions",
+        "1"
+      ],
+      [
+        "species_names",
+        "ordered strings"
+      ],
+      [
+        "mechanism_id",
+        "object"
+      ]
+    ],
+    "cantera_to_openfoam": [
+      [
+        "time_end",
+        "s"
+      ],
+      [
+        "cell_ids",
+        "int64"
+      ],
+      [
+        "temperature",
+        "K"
+      ],
+      [
+        "pressure",
+        "Pa"
+      ],
+      [
+        "density",
+        "kg/m3"
+      ],
+      [
+        "mass_fractions",
+        "1"
+      ],
+      [
+        "viscosity",
+        "Pa s"
+      ],
+      [
+        "thermal_conductivity",
+        "W/(m K)"
+      ],
+      [
+        "mass_diffusion_coefficients",
+        "m2/s"
+      ],
+      [
+        "integrator_status",
+        "enum"
+      ]
+    ]
+  },
+  "mapping": {
+    "initial_uniform_cell_counts": [
+      200,
+      400,
+      800
+    ],
+    "coordinate_axis": "x",
+    "origin": "inlet plane",
+    "direction": "inlet to outlet",
+    "live_mapping": "same cell ID and mesh fingerprint",
+    "reference_projection": "conservative finite-volume projection"
+  },
+  "time": {
+    "start_s": 0,
+    "coupling_interval_s": null,
+    "interval_selection": "measure OpenFOAM CFL and Cantera chemistry integration error, then test dt, dt/2, dt/4",
+    "reject_stale_step": true,
+    "stop_on_failed_chemistry": true
+  },
+  "checks": {
+    "chemistry": {
+      "mass_fraction_sum_abs_max": 1e-10,
+      "element_inventory_relative_max": 1e-8,
+      "internal_energy_drift_relative_max": 1e-8
+    },
+    "flow": {
+      "steady_mass_flow_imbalance_relative_max": 0.0001,
+      "species_element_energy_flux_balances_required": true,
+      "zero_sum_species_diffusion_flux_required": true
+    },
+    "convergence": [
+      "grid 200/400/800",
+      "coupling interval dt/dt2/dt4",
+      "domain-length sensitivity"
+    ]
+  },
+  "references": {
+    "cantera_1d": {
+      "conditions": {
+        "equivalence_ratio": 1,
+        "temperature_K": 298,
+        "pressure_Pa": 100000,
+        "mechanism": "gri30.yaml",
+        "transport": "mixture-averaged"
+      },
+      "purpose": "cross-code numerical reference, not independent experimental validation",
+      "url": "https://cantera.org/stable/examples/python/onedim/flame_initial_guess.html"
+    },
+    "experiment": {
+      "citation": "Mitu, Movileanu, Giurcan (2022), Energies 15(14), 5058",
+      "doi": "10.3390/en15145058",
+      "conditions": {
+        "equivalence_ratio": 1,
+        "pressure_bar": 1,
+        "temperature_K": 298
+      },
+      "experimental_laminar_burning_velocity_range_cm_s": [
+        35.3,
+        37.5
+      ],
+      "gri30_calculated_velocity_cm_s": 37.8,
+      "url": "https://www.mdpi.com/1996-1073/15/14/5058",
+      "note": "Reported values from different vessels and data-reduction methods; not a formal confidence interval."
+    }
+  },
+  "implementation_gate": "Do not write an adapter until exact OpenFOAM Foundation v14 solver/energy formulation and Cantera mass-based diffusion API are confirmed, and the envelope plus one-cell chemistry tests are specified."
+}

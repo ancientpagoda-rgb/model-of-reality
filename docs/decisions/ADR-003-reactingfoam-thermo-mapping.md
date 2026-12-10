@@ -1,6 +1,6 @@
 # ADR-003 — Thermodynamic mapping for the v2412 reactingFoam coupling
 
-**Status:** Accepted for Experiment 001; compile and runtime verification pending.  
+**Status:** Accepted for Experiment 001; v2412 compilation passed; runtime verification pending.  
 **Date:** 2026-12-10  
 **Supersedes:** ADR-002's selection of `absoluteEnthalpy`. ADR-001's solver selection remains unchanged.
 

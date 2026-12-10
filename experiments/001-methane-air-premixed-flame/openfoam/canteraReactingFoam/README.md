@@ -36,8 +36,9 @@ the current time directory:
 - `canteraCpMass` — J/(kg K)
 
 All field files must use the same mesh and cell ordering as the OpenFOAM case.
-The builder also removes the stock OpenFOAM combustion-model construction and
-Qdot field. The current overlay uses file-backed fields as a test seam. It does
+The builder also removes the stock OpenFOAM combustion-model construction,
+Qdot field, and chemistry-dependent local-time-step limits. The remaining
+local-time-step control uses the flow Courant limit. The current overlay uses file-backed fields as a test seam. It does
 not yet contain a HELICS federate or JSON-to-OpenFOAM field writer.
 
 ## Implemented equations

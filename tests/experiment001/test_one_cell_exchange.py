@@ -21,6 +21,8 @@ def test_one_cell_exchange_and_conservation():
     response = run_one_cell(request)
 
     assert response["integrator_status"] == ["success"]
+    assert response["absolute_enthalpy"][0] > 0
+    assert response["cp_mass"][0] > 0
     assert response["cell_ids"] == [0]
     assert response["time_end"] == pytest.approx(1e-5)
     assert response["checks"]["mass_relative_error"] <= 1e-10

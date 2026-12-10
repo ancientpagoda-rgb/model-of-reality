@@ -19,7 +19,7 @@ Cantera owns the chemistry step. At each coupling time, it returns:
 - absolute internal energy (for a cross-code conservation check);
 - Cp, thermal conductivity, viscosity and species mixture-averaged mass diffusion coefficients.
 
-The OpenFOAM state updater sets T, p and each species mass fraction from the Cantera result, calls `thermo.correct()`, and verifies that the resulting equation-of-state density matches Cantera's fixed-volume density.
+The OpenFOAM state updater sets T, p and each species mass fraction from the Cantera result. It then rebuilds the OpenFOAM sensible-enthalpy field with `thermo.he() = thermo.he(p, thermo.T())` before calling `thermo.correct()`. This is required because `hePsiThermo` treats `he` as its solved energy variable; retaining the pre-coupling `he` field can move T away from the imported Cantera state. The updater then verifies density and absolute internal-energy parity.
 
 Do **not** assign Cantera's absolute enthalpy directly to `thermo.he()`: with `sensibleEnthalpy`, `thermo.he()` is sensible enthalpy, not absolute enthalpy. OpenFOAM recalculates its sensible enthalpy from the updated T and composition.
 

@@ -75,7 +75,7 @@
     "evidence_url": "https://github.com/GMLC-TDC/HELICS"
   },
   "lifecycle": "under_review",
-  "compatibility": "not_assessed",
+  "compatibility": "metadata_only",
   "assessment": {
     "date": "2026-12-10",
     "assessor": "Model of Reality project research",
@@ -85,13 +85,18 @@
       "https://github.com/GMLC-TDC/HELICS/blob/main/LICENSE",
       "https://docs.helics.org/en/latest/",
       "https://docs.helics.org/en/latest/quick_start/quick_start_index.html",
-      "https://github.com/GMLC-TDC/pyhelics"
+      "https://github.com/GMLC-TDC/pyhelics",
+      "Report: registry/reports/helics-2026-12-10.json"
     ],
     "limitations": [
       "Repository identity, BSD-3-Clause license, cross-platform scope, APIs, and example federation workflow were reviewed.",
       "No installation, interface execution, data exchange, coupling, reproducibility, invariant, or benchmark tests were run.",
-      "Maintenance status is provisionally active based on the current public repository and documentation; exact release recency was not recorded."
-    ]
+      "Maintenance status is provisionally active based on the current public repository and documentation; exact release recency was not recorded.",
+      "This report records desk research only.",
+      "No installation, runtime interface, data exchange, coupling, reproducibility, invariant, or scientific benchmark test was run.",
+      "This status is not evidence of technical compatibility or scientific validity."
+    ],
+    "report_id": "helics-2026-12-10"
   },
   "version": "3.7.1"
 }

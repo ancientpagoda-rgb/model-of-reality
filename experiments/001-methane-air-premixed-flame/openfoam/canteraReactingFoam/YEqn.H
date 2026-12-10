@@ -143,7 +143,8 @@ const scalar correctedFluxRelativeError =
     maxCorrectedFlux/max(maxProvisionalFlux, scalar(1e-30));
 
 Info<< "Corrected species diffusion flux check: max relative sum = "
-    << correctedFluxRelativeError << nl;
+    << correctedFluxRelativeError
+    << ", max provisional flux = " << maxProvisionalFlux << " kg/s" << nl;
 
 if (correctedFluxRelativeError > 1e-10)
 {

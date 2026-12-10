@@ -113,5 +113,6 @@
       "No installation, interface execution, data exchange, coupling, reproducibility, invariant, or benchmark tests were run.",
       "The license SPDX mapping is inferred from the license text and should be confirmed during formal legal review."
     ]
-  }
+  },
+  "version": "3.2.0"
 }

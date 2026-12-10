@@ -1,205 +1,25 @@
 {
-  "catalog_version": "0.1.0",
+  "catalog_version": "0.2.0",
   "generated_on": "2026-12-10",
-  "note": "Discovery queue only. These entries are unassessed leads, not endorsements, verified metadata, or compatibility claims. Confirm canonical repository, license, maintenance, supported interfaces, benchmarks, and scientific scope before creating full registry records.",
+  "note": "Discovery queue. Three entries have source identity and selected project facts verified from official project sources. Compatibility remains not_assessed until controlled tests pass. Other entries remain unverified discovery leads.",
   "candidates": [
-    {
-      "id": "amuse",
-      "name": "AMUSE",
-      "domain": "astrophysics",
-      "source_url": "https://github.com/amusecode/amuse",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "arepo",
-      "name": "AREPO",
-      "domain": "astrophysics",
-      "source_url": "https://gitlab.mpcdf.mpg.de/vrs/arepo",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "openfoam",
-      "name": "OpenFOAM",
-      "domain": "computational-fluid-dynamics",
-      "source_url": "https://github.com/OpenFOAM",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "lammps",
-      "name": "LAMMPS",
-      "domain": "molecular-dynamics",
-      "source_url": "https://github.com/lammps/lammps",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "esmf",
-      "name": "ESMF",
-      "domain": "earth-system-modeling",
-      "source_url": "https://github.com/esmf-org/esmf",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "cesm",
-      "name": "CESM",
-      "domain": "earth-system-modeling",
-      "source_url": "https://github.com/ESCOMP/CESM",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "cantera",
-      "name": "Cantera",
-      "domain": "chemical-kinetics",
-      "source_url": "https://github.com/Cantera/cantera",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "gromacs",
-      "name": "GROMACS",
-      "domain": "molecular-dynamics",
-      "source_url": "https://github.com/gromacs/gromacs",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "openmm",
-      "name": "OpenMM",
-      "domain": "molecular-simulation",
-      "source_url": "https://github.com/openmm/openmm",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "copasi",
-      "name": "COPASI",
-      "domain": "systems-biology",
-      "source_url": "https://github.com/copasi/COPASI",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "physicell",
-      "name": "PhysiCell",
-      "domain": "computational-cell-biology",
-      "source_url": "https://github.com/MathCancer/PhysiCell",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "neuron",
-      "name": "NEURON",
-      "domain": "computational-neuroscience",
-      "source_url": "https://github.com/neuronsimulator/nrn",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "arbor",
-      "name": "Arbor",
-      "domain": "computational-neuroscience",
-      "source_url": "https://github.com/arbor-sim/arbor",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "mesa",
-      "name": "Mesa",
-      "domain": "agent-based-modeling",
-      "source_url": "https://github.com/projectmesa/mesa",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "netlogo",
-      "name": "NetLogo",
-      "domain": "agent-based-modeling",
-      "source_url": "https://github.com/NetLogo/NetLogo",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "openmodelica",
-      "name": "OpenModelica",
-      "domain": "equation-based-multiphysics",
-      "source_url": "https://github.com/OpenModelica/OpenModelica",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "helics",
-      "name": "HELICS",
-      "domain": "co-simulation",
-      "source_url": "https://github.com/GMLC-TDC/HELICS",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    },
-    {
-      "id": "mosaik",
-      "name": "mosaik",
-      "domain": "co-simulation",
-      "source_url": "https://github.com/ERIGrid2/mosaik",
-      "lifecycle": "candidate",
-      "compatibility": "not_assessed",
-      "evidence": [
-        "Seed candidate from project planning; repository identity and current project facts require verification."
-      ]
-    }
+    {"id":"amuse","name":"AMUSE","domain":"astrophysics","source_url":"https://github.com/amusecode/amuse","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"arepo","name":"AREPO","domain":"astrophysics","source_url":"https://gitlab.mpcdf.mpg.de/vrs/arepo","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"openfoam","name":"OpenFOAM Foundation Edition","domain":"computational-fluid-dynamics","source_url":"https://github.com/OpenFOAM/OpenFOAM-14","lifecycle":"under_review","compatibility":"not_assessed","evidence":["Official OpenFOAM Foundation source repository for version 14 verified.","Foundation documentation identifies GPL version 3 as the license.","No installation, interface, exchange, coupling, or scientific benchmark test has been run by this registry."]},
+    {"id":"lammps","name":"LAMMPS","domain":"molecular-dynamics","source_url":"https://github.com/lammps/lammps","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"esmf","name":"ESMF","domain":"earth-system-modeling","source_url":"https://github.com/esmf-org/esmf","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"cesm","name":"CESM","domain":"earth-system-modeling","source_url":"https://github.com/ESCOMP/CESM","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"cantera","name":"Cantera","domain":"chemical-kinetics","source_url":"https://github.com/Cantera/cantera","lifecycle":"under_review","compatibility":"not_assessed","evidence":["Official source repository and current stable release 3.2.0 verified.","Official documentation lists chemical kinetics, thermodynamics, transport, reactor networks, and 1D flames.","License text and language interfaces reviewed.","No installation, interface, exchange, coupling, or scientific benchmark test has been run by this registry."]},
+    {"id":"gromacs","name":"GROMACS","domain":"molecular-dynamics","source_url":"https://github.com/gromacs/gromacs","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"openmm","name":"OpenMM","domain":"molecular-simulation","source_url":"https://github.com/openmm/openmm","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"copasi","name":"COPASI","domain":"systems-biology","source_url":"https://github.com/copasi/COPASI","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"physicell","name":"PhysiCell","domain":"computational-cell-biology","source_url":"https://github.com/MathCancer/PhysiCell","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"neuron","name":"NEURON","domain":"computational-neuroscience","source_url":"https://github.com/neuronsimulator/nrn","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"arbor","name":"Arbor","domain":"computational-neuroscience","source_url":"https://github.com/arbor-sim/arbor","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"mesa","name":"Mesa","domain":"agent-based-modeling","source_url":"https://github.com/projectmesa/mesa","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"netlogo","name":"NetLogo","domain":"agent-based-modeling","source_url":"https://github.com/NetLogo/NetLogo","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"openmodelica","name":"OpenModelica","domain":"equation-based-multiphysics","source_url":"https://github.com/OpenModelica/OpenModelica","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]},
+    {"id":"helics","name":"HELICS","domain":"co-simulation","source_url":"https://github.com/GMLC-TDC/HELICS","lifecycle":"under_review","compatibility":"not_assessed","evidence":["Official source repository, BSD-3-Clause license, cross-platform role, and multi-language interfaces verified.","HELICS coordinates external simulators; it is not itself a domain physics simulator.","No installation, interface, exchange, coupling, or scientific benchmark test has been run by this registry."]},
+    {"id":"mosaik","name":"mosaik","domain":"co-simulation","source_url":"https://github.com/ERIGrid2/mosaik","lifecycle":"candidate","compatibility":"not_assessed","evidence":["Unverified discovery lead; research required."]}
   ]
 }

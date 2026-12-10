@@ -134,6 +134,7 @@ reduce(maxURelError, maxOp<scalar>());
 
 if (mesh.nCells())
 {
+    Info.precision(16);
     scalar sampleHAbs = 0;
     scalar sampleYSum = 0;
     forAll(Y, i)

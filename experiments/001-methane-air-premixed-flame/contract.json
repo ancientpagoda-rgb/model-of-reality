@@ -1,7 +1,7 @@
 {
   "contract_version": "1.0.0",
   "experiment_id": "001-methane-air-premixed-flame",
-  "status": "solver_selected_validation_pending",
+  "status": "cantera_reference_solved_one_cell_pass_openfoam_pending",
   "physical_case": {
     "geometry": "one-dimensional planar channel",
     "domain_length_m": 0.03,
@@ -47,7 +47,11 @@
       "solver_selection_status": "selected_unverified",
       "internal_chemistry": "disabled_or_bypassed; Cantera owns chemistry for each operator-split interval",
       "decision_record": "docs/decisions/ADR-001-openfoam-solver-experiment-001.md",
-      "compatibility_note": "Source-level energy equation review, laminar configuration, chemistry bypass, compilation, and runtime tests remain pending."
+      "compatibility_note": "Source-level energy equation review, laminar configuration, chemistry bypass, compilation, and runtime tests remain pending.",
+      "source_archive": "OpenFOAM-v2412.tgz",
+      "source_archive_url": "https://dl.openfoam.com/source/v2412/OpenFOAM-v2412.tgz",
+      "source_archive_published_md5": "9c15c28b30ae86cc47837a8110d8e601",
+      "source_archive_sha256": "pending_download"
     },
     "helics": {
       "version": "3.7.1",
@@ -231,6 +235,10 @@
     "requirements": "requirements-experiment001.txt",
     "workflow": ".github/workflows/experiment-001.yml",
     "adapter_status": "not_started",
-    "gating_rule": "Do not write the OpenFOAM adapter until the Cantera reference and one-cell exchange/conservation tests pass, and the OpenCFD v2412 energy formulation and extension point are verified."
+    "gating_rule": "Do not write the OpenFOAM adapter until the Cantera reference and one-cell exchange/conservation tests pass, and the OpenCFD v2412 energy formulation and extension point are verified.",
+    "reference_result": "experiments/001-methane-air-premixed-flame/results/2026-12-10-cantera-baseline.md",
+    "one_cell_test_status": "passed_4_tests",
+    "reference_status": "solved_grid_and_domain_convergence_pending",
+    "ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612192163"
   }
 }

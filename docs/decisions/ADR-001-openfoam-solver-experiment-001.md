@@ -6,7 +6,7 @@
 
 ## Decision
 
-Use **OpenCFD OpenFOAM v2412, solver `reactingFoam`** as the flow and transport base for the first methane–air reacting-flow integration experiment.
+Use **OpenCFD OpenFOAM v2412, solver `reactingFoam`** as the flow and transport base for the first methane–air reacting-flow integration experiment. Pin the official source archive `OpenFOAM-v2412.tgz` with the release-published MD5 `9c15c28b30ae86cc47837a8110d8e601`.
 
 Do not use OpenFOAM Foundation v14 `XiFluid` for this case.
 
@@ -25,7 +25,7 @@ Do not use OpenFOAM Foundation v14 `XiFluid` for this case.
 - Preserve one consistent energy convention. Cantera's constant-volume chemistry update conserves internal energy. Before implementing the flow-side exchange, inspect the exact v2412 `reactingFoam` energy equation and thermodynamics package. Define and test the conversion between Cantera internal energy and the OpenFOAM energy variable. Do not assume the OpenFOAM variable is internal energy.
 - Use the exact OpenCFD v2412 source tree and build environment. Do not mix Foundation headers, libraries, solver names, or tutorials with this build.
 
-## Why this choice
+## Source pin\n\n- Official source archive: https://dl.openfoam.com/source/v2412/OpenFOAM-v2412.tgz\n- Archive name: `OpenFOAM-v2412.tgz`\n- Release-published MD5: `9c15c28b30ae86cc47837a8110d8e601`\n- Official release history: https://www.openfoam.com/download/release-history\n\nThe published checksum is MD5, so it is used only to identify the official release artifact and detect accidental mismatch. It is not a modern cryptographic integrity guarantee. Record a SHA-256 hash after downloading the archive before building it.\n\n## Why this choice
 
 The experiment needs a compressible, multi-species finite-volume flow framework. The OpenCFD v2412 `reactingFoam` code line is a closer existing foundation than Foundation v14 `XiFluid`. It reduces the amount of flow-solver code that must be created. A custom extension will still be needed for the external Cantera operator split and validated exchange contract.
 

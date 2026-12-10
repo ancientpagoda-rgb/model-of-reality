@@ -35,7 +35,7 @@ jobs:
         run: |
           if ! command -v python3 >/dev/null 2>&1; then
             apt-get update
-            apt-get install -y python3
+            apt-get install -y python3 python3-pip
           fi
       - name: Build custom solver from pinned v2412 source
         shell: bash
@@ -50,6 +50,28 @@ jobs:
           solver_dir="$WM_PROJECT_USER_DIR/applications/solvers/canteraReactingFoam"
           test -f "$solver_dir/reactingFoam.C"
           test -f "$WM_PROJECT_USER_DIR/applications/bin/canteraReactingFoam" || command -v canteraReactingFoam
+      - name: Install Cantera for the one-cell runtime case
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --break-system-packages "cantera==3.2.0"
+      - name: Run one-cell Cantera/OpenFOAM state-parity case
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$OPENFOAM_BASHRC"
+          tutorial_root="$FOAM_TUTORIALS/combustion/reactingFoam/laminar"
+          test -d "$tutorial_root"
+          python3 experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam/run_onecell_case.py \
+            --tutorial-root "$tutorial_root" \
+            --case "$GITHUB_WORKSPACE/artifacts/experiment-001-onecell/case" \
+            --report "$GITHUB_WORKSPACE/artifacts/experiment-001-onecell/report.json"
+      - name: Upload one-cell runtime evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: experiment-001-openfoam-onecell-runtime
+          path: artifacts/experiment-001-onecell/
+          if-no-files-found: error
       - name: Audit generated solver chemistry and state-update path
         shell: bash
         run: |

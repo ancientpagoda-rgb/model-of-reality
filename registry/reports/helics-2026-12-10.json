@@ -1,0 +1,40 @@
+{
+  "report_id": "helics-2026-12-10",
+  "model_id": "helics",
+  "model_version": "3.7.1",
+  "assessment_date": "2026-12-10",
+  "environment": {
+    "os": "Desk research only",
+    "architecture": "Not applicable; no code execution",
+    "runtime": "No candidate software executed"
+  },
+  "checks": [
+    {
+      "check_id": "source-metadata",
+      "category": "metadata",
+      "status": "passed",
+      "summary": "Official repository, release, co-simulation role, and interface documentation reviewed.",
+      "evidence": [
+        "https://github.com/GMLC-TDC/HELICS",
+        "https://docs.helics.org/en/latest/",
+        "https://github.com/GMLC-TDC/HELICS/releases/tag/v3.7.1"
+      ]
+    },
+    {
+      "check_id": "license-review",
+      "category": "license",
+      "status": "passed",
+      "summary": "Repository contains explicit BSD-3-Clause license text.",
+      "evidence": [
+        "https://github.com/GMLC-TDC/HELICS/blob/main/LICENSE"
+      ]
+    }
+  ],
+  "resulting_status": "metadata_only",
+  "limitations": [
+    "This report records desk research only.",
+    "No installation, runtime interface, data exchange, coupling, reproducibility, invariant, or scientific benchmark test was run.",
+    "This status is not evidence of technical compatibility or scientific validity."
+  ],
+  "notes": "Research-only baseline. The next assessment must pin an execution environment and run controlled tests."
+}

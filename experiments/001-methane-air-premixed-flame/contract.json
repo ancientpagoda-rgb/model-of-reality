@@ -1,7 +1,7 @@
 {
   "contract_version": "1.0.0",
   "experiment_id": "001-methane-air-premixed-flame",
-  "status": "cantera_reference_solved_one_cell_pass_openfoam_pending",
+  "status": "cantera_reference_and_python_contract_passed_openfoam_overlay_written_compile_pending",
   "physical_case": {
     "geometry": "one-dimensional planar channel",
     "domain_length_m": 0.03,
@@ -43,15 +43,16 @@
       "edition": "OpenCFD",
       "version": "v2412",
       "role": "finite-volume compressible flow and transport",
-      "solver": "reactingFoam",
-      "solver_selection_status": "selected_unverified",
+      "solver": "canteraReactingFoam",
+      "solver_selection_status": "selected_source_overlay_written_compile_pending",
       "internal_chemistry": "disabled_or_bypassed; Cantera owns chemistry for each operator-split interval",
       "decision_record": "docs/decisions/ADR-001-openfoam-solver-experiment-001.md",
-      "compatibility_note": "Source-level energy equation review, laminar configuration, chemistry bypass, compilation, and runtime tests remain pending.",
+      "compatibility_note": "OpenCFD v2412 reactingFoam source is copied and patched by the Experiment 001 overlay. OpenFOAM compilation, thermo runtime parity, diffusion runtime tests and flow validation remain pending.",
       "source_archive": "OpenFOAM-v2412.tgz",
       "source_archive_url": "https://dl.openfoam.com/source/v2412/OpenFOAM-v2412.tgz",
       "source_archive_published_md5": "9c15c28b30ae86cc47837a8110d8e601",
-      "source_archive_sha256": "pending_download"
+      "source_archive_sha256": "pending_download",
+      "stock_solver": "reactingFoam"
     },
     "helics": {
       "version": "3.7.1",

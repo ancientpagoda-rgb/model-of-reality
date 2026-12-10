@@ -332,9 +332,9 @@ def main() -> None:
     patches = boundary_patches(case / "constant/polyMesh/boundary")
     zero = case / "0"
     zero.mkdir(exist_ok=True)
-    for item in zero.glob("*"):
-        if item.is_file() and item.name not in {"p", "U", "T"}:
-            item.unlink()
+    # Keep tutorial-owned turbulence/transport fields such as alphat.
+    # Replace the thermodynamic and species fields below with the Cantera state.
+    (zero / "Ydefault").unlink(missing_ok=True)
 
     (zero / "p").write_text(
         foam_scalar("p", "[1 -1 -2 0 0 0 0]", 100000.0, patches, location="0"),

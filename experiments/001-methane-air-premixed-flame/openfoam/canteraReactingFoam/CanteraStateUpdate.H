@@ -152,6 +152,8 @@ if (mesh.nCells())
         canteraRho[0]*Ru*canteraT[0]/canteraP[0];
     const scalar sampleRhoIdeal =
         p[0]*sampleWmix/(Ru*thermo.T()[0]);
+    const scalar samplePsiFoam = thermo.psi()[0];
+    const scalar samplePsiIdeal = sampleWmix/(Ru*thermo.T()[0]);
     const scalar sampleUFoam = sampleHAbs - p[0]/rho[0];
 
     Info<< "Cantera/OpenFOAM diagnostic: T_FOAM=" << thermo.T()[0]
@@ -165,7 +167,10 @@ if (mesh.nCells())
         << " sumY=" << sampleYSum
         << " Wmix_FOAM=" << sampleWmix
         << " Wmix_Cantera=" << sampleWCantera
-        << " rho_ideal_from_FOAM_Y=" << sampleRhoIdeal << nl;
+        << " rho_ideal_from_FOAM_Y=" << sampleRhoIdeal
+        << " psi_FOAM=" << samplePsiFoam
+        << " psi_ideal=" << samplePsiIdeal
+        << " rho_from_psi=" << samplePsiFoam*p[0] << nl;
 }
 
 Info<< "Cantera state check: max relative density error = "

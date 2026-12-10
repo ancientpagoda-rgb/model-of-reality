@@ -343,6 +343,20 @@ def main() -> None:
     control_text = replace_entry(control_text, "writeInterval", "1")
     control_text = replace_entry(control_text, "timeFormat", "general")
     control_text = replace_entry(control_text, "timePrecision", "6")
+    if re.search(r"(?m)^\\s*DimensionedConstants\\s*\\{", control_text):
+        raise RuntimeError("Tutorial controlDict already defines DimensionedConstants; merge the Cantera R override explicitly")
+    control_text += """
+DimensionedConstants
+{
+    SICoeffs
+    {
+        physicoChemical
+        {
+            R [1 2 -2 -1 -1 0 0] 8.31446261815324;
+        }
+    }
+}
+"""
     control.write_text(control_text, encoding="utf-8")
     set_pimple_controls(case / "system/fvSolution")
 
@@ -464,7 +478,7 @@ def main() -> None:
         "density_kg_m3": float(phase.density),
         "absolute_internal_energy_J_kg": float(phase.int_energy_mass),
         "species_count": int(gas.n_species),
-        "thermo_temperature_floor_K": 298.0,
+        "thermo_temperature_floor_K": 298.0,\n        "universal_gas_constant_J_per_mol_K": 8.31446261815324,
         "max_nasa7_lower_bound_extension_K": max(
             max(0.0, float(gas.species(i).thermo.min_temp) - 298.0)
             for i in range(gas.n_species)

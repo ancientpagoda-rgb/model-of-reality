@@ -295,6 +295,9 @@ def main() -> None:
     rho_error, u_error = map(float, match.groups())
     if rho_error > 1e-8 or u_error > 1e-8:
         raise RuntimeError(f"Parity failed: rho={rho_error}, u={u_error}")
+    mass_fraction_sum = float(sum(phase.Y))
+    if abs(mass_fraction_sum - 1.0) > 1e-10 or any(float(y) < 0 for y in phase.Y):
+        raise RuntimeError(f"Cantera mass fractions failed closure: sum={mass_fraction_sum}")
     if "Corrected species diffusion flux check:" not in output:
         raise RuntimeError("Solver did not execute the face-flux closure check")
     if "End" not in output:
@@ -311,7 +314,7 @@ def main() -> None:
         "density_kg_m3": float(phase.density),
         "absolute_internal_energy_J_kg": float(phase.int_energy_mass),
         "species_count": int(gas.n_species),
-        "mass_fraction_sum": float(sum(phase.Y)),
+        "mass_fraction_sum": mass_fraction_sum,
         "max_relative_density_error": rho_error,
         "max_relative_absolute_internal_energy_error": u_error,
         "species_diffusion_flux_check_executed": True,

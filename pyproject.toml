@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "model-of-reality"
+version = "0.1.0"
+description = "Scientific model registry and evidence-based compatibility checks"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "License not yet selected" }
+dependencies = [
+  "jsonschema>=4.21,<5",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8,<9",
+  "pytest-cov>=5,<7",
+]
+
+[tool.setuptools.packages.find]
+include = ["mor_registry*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -71,7 +71,7 @@
     "evidence_url": "https://openfoam.org/download/"
   },
   "lifecycle": "under_review",
-  "compatibility": "not_assessed",
+  "compatibility": "metadata_only",
   "assessment": {
     "date": "2026-12-10",
     "assessor": "Model of Reality project research",
@@ -81,13 +81,18 @@
       "https://github.com/OpenFOAM/OpenFOAM-14/blob/master/COPYING",
       "https://openfoam.org/licence/",
       "https://openfoam.org/download/",
-      "https://openfoam.org/documentation/"
+      "https://openfoam.org/documentation/",
+      "Report: registry/reports/openfoam-2026-12-10.json"
     ],
     "limitations": [
       "Official repository identity, version 14, GPL license terms, and broad solver scope were reviewed.",
       "No installation, interface execution, data exchange, coupling, reproducibility, invariant, or benchmark tests were run.",
-      "The documented source build path is Linux-focused; Windows and macOS use supported virtualization or compatibility routes."
-    ]
+      "The documented source build path is Linux-focused; Windows and macOS use supported virtualization or compatibility routes.",
+      "This report records desk research only.",
+      "No installation, runtime interface, data exchange, coupling, reproducibility, invariant, or scientific benchmark test was run.",
+      "This status is not evidence of technical compatibility or scientific validity."
+    ],
+    "report_id": "openfoam-2026-12-10"
   },
   "version": "14"
 }

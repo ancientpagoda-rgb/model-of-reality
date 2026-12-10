@@ -27,6 +27,27 @@ For an independent energy parity check, calculate the OpenFOAM mixture absolute 
 `u_abs = sum_k(Y_k * composition.Ha(k,p,T)) - p/rho`.
 Compare this with Cantera `int_energy_mass`. This expression is for the ideal-gas mixture used in Experiment 001.
 
+## Thermodynamic constant and temperature-range parity
+
+The first one-cell runtime measured an effective OpenFOAM gas constant of
+8.31447006650545 J/(mol K), inferred from its `psi` field and the measured
+mixture molecular weight. Cantera uses 8.31446261815324 J/(mol K). The
+relative difference is approximately 8.96e-7 and explains the observed
+density and absolute internal-energy parity errors.
+
+The one-cell case overrides
+`DimensionedConstants.SICoeffs.physicoChemical.R` with
+8.31446261815324 J/(mol K), using OpenFOAM's supported `controlDict`
+DimensionedConstants mechanism. This aligns the ideal-gas equation of state
+and NASA thermodynamic calculations with Cantera. It does not change the
+physical experiment.
+
+For species whose Cantera NASA7 metadata begins at 300 K, the generated
+OpenFOAM dictionary sets `Tlow` to 298 K for this experiment. The NASA7
+coefficients are unchanged. This permits OpenFOAM to evaluate the same
+polynomial at the specified 298 K unburned state instead of clamping it to
+300 K. The maximum lower-bound extension is 2 K.
+
 ## Species diffusion
 
 The solver reads one mass-based mixture-averaged diffusion coefficient field `canteraD_<species>` per species. On each face, form the provisional mass flux:

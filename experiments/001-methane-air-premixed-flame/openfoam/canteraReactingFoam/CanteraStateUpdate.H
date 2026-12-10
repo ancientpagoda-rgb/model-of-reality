@@ -1,5 +1,3 @@
-#include "IOmanip.H"
-
 // Apply one completed Cantera chemistry substep.
 // The external worker must write these OpenFOAM fields into the current time
 // directory before this include is reached:
@@ -136,7 +134,7 @@ reduce(maxURelError, maxOp<scalar>());
 
 if (mesh.nCells())
 {
-    Info<< setprecision(16);
+    Info().precision(16);
     scalar sampleHAbs = 0;
     scalar sampleYSum = 0;
     scalar sampleInvW = 0;

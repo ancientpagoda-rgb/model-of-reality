@@ -478,7 +478,8 @@ DimensionedConstants
         "density_kg_m3": float(phase.density),
         "absolute_internal_energy_J_kg": float(phase.int_energy_mass),
         "species_count": int(gas.n_species),
-        "thermo_temperature_floor_K": 298.0,\n        "universal_gas_constant_J_per_mol_K": 8.31446261815324,
+        "thermo_temperature_floor_K": 298.0,
+        "universal_gas_constant_J_per_mol_K": 8.31446261815324,
         "max_nasa7_lower_bound_extension_K": max(
             max(0.0, float(gas.species(i).thermo.min_temp) - 298.0)
             for i in range(gas.n_species)

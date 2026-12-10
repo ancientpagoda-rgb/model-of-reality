@@ -1,5 +1,6 @@
 // Experiment 001: mixture-averaged mass diffusion with mass-average correction.
 // Scope: 1-D orthogonal mesh. Cantera supplies canteraD_<species> [m2/s].
+// The face correction is constructed from the same provisional fluxes used by the diagonal operator.
 tmp<fv::convectionScheme<scalar>> mvConvection
 (
     fv::convectionScheme<scalar>::New

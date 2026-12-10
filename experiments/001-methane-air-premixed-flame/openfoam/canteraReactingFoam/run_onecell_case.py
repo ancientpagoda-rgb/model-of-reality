@@ -229,9 +229,9 @@ def set_pimple_controls(path: Path) -> None:
     }
     for key, value in settings.items():
         pattern = rf"(?m)^([ \t]*{key}\s+).+?;"
-        block, count = re.subn(pattern, rf"\\g<1>{value};", block, count=1)
+        block, count = re.subn(pattern, rf"\g<1>{value};", block, count=1)
         if count == 0:
-            block = "\\n" + f"    {key} {value};" + block
+            block = "\n" + f"    {key} {value};" + block
     text = text[:open_brace + 1] + block + text[close_brace:]
     path.write_text(text, encoding="utf-8")
 

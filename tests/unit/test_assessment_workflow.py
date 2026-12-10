@@ -70,6 +70,16 @@ def test_not_applicable_requires_reason_and_evidence():
     assert derive_status({"checks": checks}) == "interface_verified"
 
 
+def test_scientific_validation_requires_every_earlier_gate():
+    required = ["metadata", "license", "installation", "interface", "schema", "units",
+                "coordinates", "time", "serialization", "transport", "exchange",
+                "coupling", "reproducibility", "invariant", "benchmark"]
+    checks = [{"category": category, "status": "passed", "evidence": ["fixture"]} for category in required]
+    assert derive_status({"checks": checks}) == "scientifically_validated"
+    without_coordinates = [check for check in checks if check["category"] != "coordinates"]
+    assert derive_status({"checks": without_coordinates}) == "interface_verified"
+
+
 def test_failed_benchmark_prevents_scientific_validation():
     required = ["metadata", "license", "installation", "interface", "schema", "units",
                 "coordinates", "time", "serialization", "transport", "exchange",

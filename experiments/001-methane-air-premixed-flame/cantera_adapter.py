@@ -64,6 +64,7 @@ def run_request(request: dict) -> dict:
         "pressure": [],
         "density": [],
         "absolute_enthalpy": [],
+        "internal_energy": [],
         "cp_mass": [],
         "mass_fractions": [],
         "viscosity": [],
@@ -112,6 +113,7 @@ def run_request(request: dict) -> dict:
         response["pressure"].append(float(phase.P))
         response["density"].append(float(phase.density))
         response["absolute_enthalpy"].append(float(phase.enthalpy_mass))
+        response["internal_energy"].append(float(phase.int_energy_mass))
         response["cp_mass"].append(float(transport_gas.cp_mass))
         response["mass_fractions"].append(y)
         response["viscosity"].append(float(transport_gas.viscosity))

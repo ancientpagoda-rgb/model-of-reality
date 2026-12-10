@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ancientpagoda-rgb.github.io/model-of-reality/schemas/compatibility-report.schema.json",
+  "title": "Compatibility Test Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_id",
+    "model_id",
+    "model_version",
+    "assessment_date",
+    "environment",
+    "checks",
+    "resulting_status"
+  ],
+  "properties": {
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "assessment_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "os",
+        "architecture"
+      ],
+      "properties": {
+        "os": {
+          "type": "string"
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "runtime": {
+          "type": "string"
+        },
+        "hardware": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dependency_lock_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check_id",
+          "category",
+          "status"
+        ],
+        "properties": {
+          "check_id": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "metadata",
+              "license",
+              "installation",
+              "platform",
+              "interface",
+              "schema",
+              "units",
+              "coordinates",
+              "time",
+              "serialization",
+              "transport",
+              "reproducibility",
+              "invariant",
+              "benchmark",
+              "exchange",
+              "coupling"
+            ]
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed",
+              "skipped",
+              "blocked",
+              "not_applicable"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "details": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "resulting_status": {
+      "enum": [
+        "not_assessed",
+        "metadata_only",
+        "installable",
+        "interface_verified",
+        "data_exchange_verified",
+        "coupling_verified",
+        "scientifically_validated",
+        "blocked"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

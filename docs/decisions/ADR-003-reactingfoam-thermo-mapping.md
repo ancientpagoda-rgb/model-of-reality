@@ -35,12 +35,18 @@ mixture molecular weight. Cantera uses 8.31446261815324 J/(mol K). The
 relative difference is approximately 8.96e-7 and explains the observed
 density and absolute internal-energy parity errors.
 
-The one-cell case overrides
-`DimensionedConstants.SICoeffs.physicoChemical.R` with
-8.31446261815324 J/(mol K), using OpenFOAM's supported `controlDict`
-DimensionedConstants mechanism. This aligns the ideal-gas equation of state
-and NASA thermodynamic calculations with Cantera. It does not change the
-physical experiment.
+A case-level `DimensionedConstants` override was tested but did not
+change the effective value. OpenCFD v2412 caches
+`thermodynamic::RR = 1000*physicoChemical::R.value()` as a static scalar.
+The override updates `physicoChemical::R` but cannot update that cached
+`RR` value.
+
+The supported build path therefore applies a one-line patch to the pinned
+v2412 `thermodynamicConstants.C` source and rebuilds `libOpenFOAM` with
+`thermodynamic::RR = 8314.46261815324` J/(kmol K). The patch script checks
+the exact source line and refuses an unexpected version or source layout.
+This aligns the ideal-gas equation of state and NASA thermodynamic
+calculations with Cantera. It does not change the physical experiment.
 
 For species whose Cantera NASA7 metadata begins at 300 K, the generated
 OpenFOAM dictionary sets `Tlow` to 298 K for this experiment. The NASA7

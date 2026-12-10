@@ -26,6 +26,9 @@ def test_cantera_adapter_handles_multiple_independent_cells():
     assert response["cell_ids"] == [7, 19]
     assert response["integrator_status"] == ["success", "success"]
     assert len(response["temperature"]) == 2
+    assert len(response["absolute_enthalpy"]) == 2
+    assert len(response["cp_mass"]) == 2
+    assert all(value > 0 for value in response["cp_mass"])
     assert len(response["mass_diffusion_coefficients_mass"]) == 2
     assert max(response["checks"]["mass_relative_error"]) <= 1e-10
     assert max(response["checks"]["internal_energy_relative_error"]) <= 1e-8

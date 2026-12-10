@@ -1,0 +1,38 @@
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+OVERLAY = ROOT / "experiments/001-methane-air-premixed-flame/openfoam/canteraReactingFoam"
+
+
+def test_species_equation_uses_all_species_mass_average_correction():
+    source = (OVERLAY / "YEqn.H").read_text()
+    assert '"canteraD_" + Y[i].name()' in source
+    assert "forAll(Y, i)" in source
+    assert "jStarPhiSum" in source
+    assert "fvc::interpolate(Yi)*jStarPhiSum" in source
+    assert "fvm::laplacian(rho*canteraD[i], Yi)" in source
+    assert "reaction->R(Yi)" not in source
+
+
+def test_energy_equation_uses_cantera_kappa_over_cp_and_no_qdot():
+    source = (OVERLAY / "EEqn.H").read_text()
+    assert "canteraKappa/canteraCpMass" in source
+    assert "fvm::laplacian(alphaCantera, he)" in source
+    assert "Qdot" not in source
+    assert "reaction->" not in source
+
+
+def test_state_update_checks_density_and_absolute_internal_energy():
+    source = (OVERLAY / "CanteraStateUpdate.H").read_text()
+    assert "composition.Ha(i, p[celli], thermo.T()[celli])" in source
+    assert "hAbs - p[celli]/rho[celli]" in source
+    assert "maxRhoRelError > 1e-8" in source
+    assert "maxURelError > 1e-8" in source
+
+
+def test_builder_pins_and_verifies_the_openfoam_archive():
+    source = (OVERLAY / "prepare_solver.py").read_text()
+    assert "EXPECTED_MD5 = \"9c15c28b30ae86cc47837a8110d8e601\"" in source
+    assert "hashlib.sha256" in source
+    assert "reactingFoam.C" in source

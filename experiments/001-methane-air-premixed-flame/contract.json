@@ -259,10 +259,12 @@
     "reference_status": "solved_grid_and_domain_convergence_pending",
     "ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612192163",
     "general_ci_status": "passed_23_tests_registry_validation_passed",
-    "energy_mapping_status": "absolute_enthalpy_nasa7_parity_test_pending",
+    "energy_mapping_status": "nasa7_exporter_added_parity_tests_pending",
     "cantera_adapter": "experiments/001-methane-air-premixed-flame/cantera_adapter.py",
     "cantera_worker": "experiments/001-methane-air-premixed-flame/cantera_worker.py",
     "adapter_tests": "tests/experiment001/test_cantera_adapter.py",
-    "latest_cantera_ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612922113"
+    "latest_cantera_ci_run_url": "https://github.com/ancientpagoda-rgb/model-of-reality/actions/runs/48612922113",
+    "openfoam_thermo_exporter": "experiments/001-methane-air-premixed-flame/generate_openfoam_thermo.py",
+    "openfoam_thermo_export_tests": "tests/experiment001/test_openfoam_thermo_export.py"
   }
 }

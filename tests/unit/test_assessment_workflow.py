@@ -25,20 +25,20 @@ def record():
 
 def test_status_requires_all_gates():
     report = {"checks": [
-        {"category": "metadata", "status": "passed"},
-        {"category": "license", "status": "passed"},
-        {"category": "installation", "status": "passed"},
-        {"category": "interface", "status": "passed"},
+        {"category": "metadata", "status": "passed", "evidence": ["fixture"]},
+        {"category": "license", "status": "passed", "evidence": ["fixture"]},
+        {"category": "installation", "status": "passed", "evidence": ["fixture"]},
+        {"category": "interface", "status": "passed", "evidence": ["fixture"]},
     ]}
     assert derive_status(report) == "interface_verified"
-    report["checks"].append({"category": "exchange", "status": "passed"})
+    report["checks"].append({"category": "exchange", "status": "passed", "evidence": ["fixture"]})
     assert derive_status(report) == "interface_verified"
 
 
 def test_blocking_failure_overrides_passed_gates():
     report = {"checks": [
-        {"category": "metadata", "status": "passed"},
-        {"category": "license", "status": "failed"},
+        {"category": "metadata", "status": "passed", "evidence": ["fixture"]},
+        {"category": "license", "status": "failed", "evidence": ["license review log"]},
     ]}
     assert derive_status(report) == "blocked"
 
@@ -47,19 +47,23 @@ def test_no_checks_means_not_assessed():
     assert derive_status({"checks": []}) == "not_assessed"
 
 
+def test_passed_check_without_evidence_does_not_advance_status():
+    assert derive_status({"checks": [{"category": "metadata", "status": "passed"}]}) == "not_assessed"
+
+
 def test_not_applicable_requires_reason_and_evidence():
     checks = [
-        {"category": "metadata", "status": "passed"},
-        {"category": "license", "status": "passed"},
-        {"category": "installation", "status": "passed"},
-        {"category": "interface", "status": "passed"},
-        {"category": "schema", "status": "passed"},
-        {"category": "units", "status": "passed"},
+        {"category": "metadata", "status": "passed", "evidence": ["fixture"]},
+        {"category": "license", "status": "passed", "evidence": ["fixture"]},
+        {"category": "installation", "status": "passed", "evidence": ["fixture"]},
+        {"category": "interface", "status": "passed", "evidence": ["fixture"]},
+        {"category": "schema", "status": "passed", "evidence": ["fixture"]},
+        {"category": "units", "status": "passed", "evidence": ["fixture"]},
         {"category": "coordinates", "status": "not_applicable", "summary": "Scalar-only exchange has no spatial coordinates.", "evidence": ["Interface specification"]},
-        {"category": "time", "status": "passed"},
-        {"category": "serialization", "status": "passed"},
-        {"category": "transport", "status": "passed"},
-        {"category": "exchange", "status": "passed"},
+        {"category": "time", "status": "passed", "evidence": ["fixture"]},
+        {"category": "serialization", "status": "passed", "evidence": ["fixture"]},
+        {"category": "transport", "status": "passed", "evidence": ["fixture"]},
+        {"category": "exchange", "status": "passed", "evidence": ["fixture"]},
     ]
     assert derive_status({"checks": checks}) == "data_exchange_verified"
     checks[6]["evidence"] = []
@@ -70,10 +74,10 @@ def test_failed_benchmark_prevents_scientific_validation():
     required = ["metadata", "license", "installation", "interface", "schema", "units",
                 "coordinates", "time", "serialization", "transport", "exchange",
                 "coupling", "reproducibility", "invariant"]
-    checks = [{"category": category, "status": "passed"} for category in required]
+    checks = [{"category": category, "status": "passed", "evidence": ["fixture"]} for category in required]
     checks.extend([
-        {"category": "benchmark", "status": "passed"},
-        {"category": "benchmark", "status": "failed"},
+        {"category": "benchmark", "status": "passed", "evidence": ["reference comparison"]},
+        {"category": "benchmark", "status": "failed", "evidence": ["failed tolerance check"]},
     ])
     assert derive_status({"checks": checks}) == "coupling_verified"
 

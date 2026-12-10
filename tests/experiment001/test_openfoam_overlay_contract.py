@@ -46,3 +46,13 @@ def test_builder_pins_and_verifies_the_openfoam_archive():
     assert "Qdot" not in time_step
     assert "reaction->" not in time_step
     assert "fvc::surfaceSum(mag(phi))()()" in time_step
+
+
+
+def test_openfoam_species_flux_closure_has_runtime_face_check():
+    source = (OVERLAY / "YEqn.H").read_text()
+    assert "jCorrectedPhiSum" in source
+    assert "jStarPhiAbsSum" in source
+    assert "jCorrectedPhiSum.boundaryField()" in source
+    assert "correctedFluxRelativeError > 1e-10" in source
+    assert "Corrected species diffusion fluxes do not sum to zero" in source
